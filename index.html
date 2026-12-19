@@ -86,8 +86,8 @@
         <div class="w-1/4 bg-momoPurple"></div>
     </div>
 
-    <!-- ヘッダーエリア -->
-    <header class="pt-4 pb-2 px-4 max-w-4xl mx-auto">
+    <!-- ヘッダーエリア（ホーム画面の時だけ表示） -->
+    <header id="home-header" class="pt-4 pb-2 px-4 max-w-4xl mx-auto">
         <div class="bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-5 shadow-lg border-2 border-pink-100 relative overflow-hidden">
             <div class="absolute -top-6 -right-6 opacity-10 pointer-events-none select-none">
                 <svg width="150" height="150" viewBox="0 0 100 100">
@@ -211,7 +211,7 @@
     </header>
 
     <!-- メインコンテンツ（タブで切り替え） -->
-    <main class="max-w-4xl mx-auto px-4 mt-2">
+    <main class="max-w-4xl mx-auto px-4 mt-4">
 
         <!-- ==================== タブ1: ホーム ==================== -->
         <div id="tab-home" class="tab-panel space-y-4">
@@ -799,6 +799,12 @@
             if (tabName === 'omikuji' || tabName === 'setlist') {
                 subTab = tabName;
                 tabName = 'play';
+            }
+
+            // ヘッダーはホーム画面の時だけ表示する
+            const homeHeader = document.getElementById('home-header');
+            if (homeHeader) {
+                homeHeader.classList.toggle('hidden', tabName !== 'home');
             }
 
             document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
