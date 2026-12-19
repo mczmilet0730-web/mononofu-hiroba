@@ -666,6 +666,12 @@
                                 <i class="fa-solid fa-trash-can"></i> 最初からやり直す
                             </button>
                         </div>
+                                                <div id="setlist-img-preview" class="hidden pt-3 border-t border-pink-100 text-center space-y-2">
+                            <p class="text-xs font-extrabold text-emerald-700">
+                                ✅ 画像ができました！スマホの方は画像を長押しして保存してください
+                            </p>
+                            <img id="setlist-img-output" src="" alt="理想セトリ画像" class="w-full max-w-[340px] mx-auto h-auto rounded-2xl border-2 border-pink-200 shadow-md" />
+                        </div>
                     </div>
                 </section>
             </div>
@@ -1149,6 +1155,108 @@
         function shareToX() {
             const text = encodeURIComponent(buildShareText());
             window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank', 'noopener,noreferrer');
+        }
+                async function saveSetlistImage() {
+            const btn = document.getElementById('save-img-btn');
+            const label = document.getElementById('save-img-btn-text');
+            const previewBox = document.getElementById('setlist-img-preview');
+            const outputImg = document.getElementById('setlist-img-output');
+
+            const name = document.getElementById('user-name').value.trim() || "〇〇";
+            const sub = document.getElementById('live-title').value.trim();
+            const venue = document.getElementById('live-venue').value.trim();
+
+            btn.disabled = true;
+            label.textContent = "画像を生成中...";
+
+            const card = document.createElement('div');
+            card.style.cssText = 'position:fixed;left:-9999px;top:0;width:540px;padding:32px;background:#FFF9FB;border:8px solid #FF2A55;border-radius:28px;font-family:"M PLUS Rounded 1c",sans-serif;color:#1f2937;box-sizing:border-box;';
+
+            let mNum = 0;
+            const mainHtml = mainList.map(item => {
+                const isBreak = item.startsWith('【');
+                if (!isBreak) mNum++;
+                const badge = isBreak ? 'MC/演出' : `M${mNum}`;
+                const badgeBg = isBreak ? '#e5e7eb' : '#FF2A55';
+                const badgeColor = isBreak ? '#4b5563' : '#ffffff';
+                return `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:${isBreak ? '#f9fafb' : '#ffffff'};border:1.5px solid ${isBreak ? '#e5e7eb' : '#fecdd3'};border-radius:14px;">
+                    <span style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:8px;background:${badgeBg};color:${badgeColor};flex-shrink:0;">${badge}</span>
+                    <span style="font-size:14px;font-weight:800;color:#1f2937;">${escapeHtml(item)}</span>
+                </div>`;
+            }).join('');
+
+            let eNum = 0;
+            const encoreHtml = encoreList.map(item => {
+                const isBreak = item.startsWith('【');
+                if (!isBreak) eNum++;
+                const badge = isBreak ? 'MC/演出' : `EN${eNum}`;
+                const badgeBg = isBreak ? '#e5e7eb' : '#9B4DFF';
+                const badgeColor = isBreak ? '#4b5563' : '#ffffff';
+                return `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:${isBreak ? '#f9fafb' : '#ffffff'};border:1.5px solid ${isBreak ? '#e5e7eb' : '#e9d5ff'};border-radius:14px;">
+                    <span style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:8px;background:${badgeBg};color:${badgeColor};flex-shrink:0;">${badge}</span>
+                    <span style="font-size:14px;font-weight:800;color:#1f2937;">${escapeHtml(item)}</span>
+                </div>`;
+            }).join('');
+
+            card.innerHTML = `
+                <div style="text-align:center;border-bottom:2px dashed #f9a8d4;padding-bottom:16px;margin-bottom:18px;">
+                    <div style="display:inline-flex;gap:6px;margin-bottom:8px;">
+                        <span style="width:10px;height:10px;border-radius:99px;background:#FF2A55;"></span>
+                        <span style="width:10px;height:10px;border-radius:99px;background:#FFC800;"></span>
+                        <span style="width:10px;height:10px;border-radius:99px;background:#FF66B2;"></span>
+                        <span style="width:10px;height:10px;border-radius:99px;background:#9B4DFF;"></span>
+                    </div>
+                    <h2 style="font-size:24px;font-weight:800;margin:0;color:#111827;">${escapeHtml(name)}の理想セトリ</h2>
+                    ${sub ? `<p style="font-size:13px;font-weight:800;color:#FF66B2;margin:6px 0 0;">♪ ${escapeHtml(sub)}</p>` : ''}
+                    ${venue ? `<p style="font-size:12px;font-weight:700;color:#4b5563;margin:4px 0 0;">📍 ${escapeHtml(venue)}</p>` : ''}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
+                    <div style="font-size:12px;font-weight:800;color:#FF2A55;">🔥 本編</div>
+                    <div style="padding:10px 14px;background:linear-gradient(90deg,#FF2A55,#FF66B2,#9B4DFF);color:#fff;border-radius:14px;font-size:13px;font-weight:800;">
+                        00. overture 〜ももいろクローバーZ参上！！〜
+                    </div>
+                    ${mainHtml || '<div style="font-size:12px;color:#9ca3af;text-align:center;padding:8px;">（本編未登録）</div>'}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
+                    <div style="font-size:12px;font-weight:800;color:#9B4DFF;">✨ アンコール</div>
+                    <div style="padding:9px 14px;background:linear-gradient(90deg,#fbbf24,#FFC800);color:#111827;border-radius:14px;font-size:13px;font-weight:800;">
+                        ENCORE
+                    </div>
+                    ${encoreHtml || '<div style="font-size:12px;color:#9ca3af;text-align:center;padding:8px;">（アンコール未登録）</div>'}
+                </div>
+                <div style="text-align:center;font-size:11px;font-weight:800;color:#9ca3af;border-top:2px dashed #f9a8d4;padding-top:12px;">
+                    #ももクロ #理想のセトリ #モノノフ企画まとめ
+                </div>
+            `;
+
+            document.body.appendChild(card);
+
+            try {
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                const canvas = await html2canvas(card, { scale: 2, backgroundColor: '#FFF9FB', logging: false });
+                const dataUrl = canvas.toDataURL('image/png');
+
+                outputImg.src = dataUrl;
+                previewBox.classList.remove('hidden');
+                previewBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = `${name}_理想セトリ.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                label.textContent = "✅ 画像を作成しました！";
+                setTimeout(() => { label.textContent = "画像にして保存・シェア！（おすすめ）"; }, 2500);
+            } catch (e) {
+                console.error(e);
+                label.textContent = "⚠️ 作成に失敗しました";
+                setTimeout(() => { label.textContent = "画像にして保存・シェア！（おすすめ）"; }, 2500);
+            } finally {
+                document.body.removeChild(card);
+                btn.disabled = false;
+            }
         }
 
         // ==========================================
