@@ -1330,6 +1330,13 @@
             renderOmikujiHistory();
             initSetlist();
             setInterval(renderPortal, 10000);
+
+            // 別ページ（mv.html など）の固定バーから ?tab=... 付きで戻ってきたときにそのタブを開く
+            const params = new URLSearchParams(window.location.search);
+            const targetTab = params.get('tab');
+            if (targetTab && document.getElementById('tab-' + targetTab)) {
+                switchTab(targetTab);
+            }
         });
     </script>
 </body>
