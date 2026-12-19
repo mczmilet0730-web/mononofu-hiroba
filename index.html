@@ -920,37 +920,64 @@
             const res = document.getElementById('omikuji-result');
             const boxIcon = document.getElementById('omikuji-box-icon');
 
-            btn.disabled = true;
-            btn.textContent = "シャッフル中…♪";
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "シャッフル中…♪";
+            }
             if (res) res.classList.add('hidden');
             if (idle) idle.classList.remove('hidden');
             if (boxIcon) boxIcon.classList.add('animate-shake');
 
             setTimeout(() => {
-                if (boxIcon) boxIcon.classList.remove('animate-shake');
-                const pool = currentMood === 'all' ? OMIKUJI_SONGS : OMIKUJI_SONGS.filter(s => s.mood === currentMood);
-                const pick = pool[Math.floor(Math.random() * pool.length)];
-                lastOmikuji = pick;
-                document.getElementById('res-fortune').textContent = pick.fortune;
-                document.getElementById('res-color-badge').textContent = "ラッキー推し色：" + pick.color;
-                document.getElementById('res-title').textContent = pick.title;
-                document.getElementById('res-action').textContent = "ラッキーアクション：" + pick.action;
-                document.getElementById('res-message').textContent = pick.msg;
-                document.getElementById('res-disc').className = `w-12 h-12 rounded-full bg-gradient-to-tr ${pick.colorClass} text-white flex items-center justify-center text-xl shrink-0 animate-spin-slow shadow-md`;
+                try {
+                    if (boxIcon) boxIcon.classList.remove('animate-shake');
+                    const pool = (typeof currentMood === 'undefined' || currentMood === 'all')
+                        ? OMIKUJI_SONGS
+                        : OMIKUJI_SONGS.filter(s => s.mood === currentMood);
+                    const targetPool = pool.length > 0 ? pool : OMIKUJI_SONGS;
+                    const pick = targetPool[Math.floor(Math.random() * targetPool.length)];
+                    if (typeof lastOmikuji !== 'undefined') lastOmikuji = pick;
 
-                const links = getMediaLinks(pick.title);
-                document.getElementById('link-youtube').href = links.yt;
-                document.getElementById('link-spotify').href = links.sp;
-                document.getElementById('link-apple').href = links.am;
+                    const fortuneEl = document.getElementById('res-fortune');
+                    if (fortuneEl) fortuneEl.textContent = pick.fortune || "大吉";
 
-                idle.classList.add('hidden');
-                res.classList.remove('hidden');
-                btn.disabled = false;
-                btn.textContent = "🔮 もう一度引く！";
-                document.getElementById('share-btn-label').textContent = "結果をコピーしてシェア！";
+                    const colorBadge = document.getElementById('res-color-badge');
+                    if (colorBadge) colorBadge.textContent = `ラッキー推し色：${pick.color || "箱推し4色"}`;
 
-                saveOmikujiHistory(pick);
-            }, 650);
+                    const titleEl = document.getElementById('res-title');
+                    if (titleEl) titleEl.textContent = pick.title || "";
+
+                    const actionEl = document.getElementById('res-action');
+                    if (actionEl) actionEl.textContent = `ラッキーアクション：${pick.action || "推し曲を聴く！"}`;
+
+                    const msgEl = document.getElementById('res-message');
+                    if (msgEl) msgEl.textContent = pick.message || "";
+
+                    // 音楽リンク
+                    const q = encodeURIComponent(`ももいろクローバーZ ${pick.title}`);
+                    const yt = document.getElementById('link-youtube');
+                    if (yt) yt.href = `https://www.youtube.com/results?search_query=${q}`;
+                    const sp = document.getElementById('link-spotify');
+                    if (sp) sp.href = `https://open.spotify.com/search/${q}`;
+                    const ap = document.getElementById('link-apple');
+                    if (ap) ap.href = `https://music.apple.com/jp/search?term=${q}`;
+
+                    if (idle) idle.classList.add('hidden');
+                    if (res) res.classList.remove('hidden');
+
+                    if (typeof saveOmikujiHistory === 'function') {
+                        saveOmikujiHistory(pick);
+                    }
+                } catch (e) {
+                    console.error("おみくじエラー:", e);
+                    alert("エラーが起きました: " + e.message);
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = "🔮 もう一回引く！";
+                    }
+                }
+            }, 400);
         }
 
         function shareOmikuji() {
