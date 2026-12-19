@@ -420,45 +420,57 @@
                         <button type="button" onclick="openHistoryModal('exam')" class="w-full py-2.5 px-4 rounded-xl bg-purple-50 hover:bg-purple-100 text-momoPurple border-2 border-purple-200 font-extrabold text-sm flex items-center justify-center gap-2 transition active:scale-95">
                             <i class="fa-solid fa-crown text-amber-500"></i>
                             <span>過去の全問正解者履歴を見る</span>
-                        </button>
+                       <!-- ... existing code ... -->
                     </div>
                 </article>
             </section>
         </div>
 
-     <!-- ==================== タブ3: 遊び・ツール（おみくじ ＆ セトリメーカー） ==================== -->
-        <div id="tab-tools" class="tab-content hidden space-y-6">
-        <!-- 「遊び・ツール」タブ内の切り替えボタンエリア -->
-    <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-2.5 shadow-sm border border-pink-100 mb-4 w-full space-y-2">
-      <!-- 上段：横長の「モノノフチャット」ボタン -->
-      <a href="chat.html"
-        class="w-full py-3 px-4 rounded-xl font-extrabold text-sm sm:text-base bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm flex items-center justify-center gap-2 hover:opacity-95 transition active:scale-[0.99] no-underline">
-        <span>💬 モノノフチャットに参加する！</span>
-        <span class="text-[10px] font-bold bg-white/25 px-2 py-0.5 rounded-full">誰でもOK</span>
-      </a>
-      <!-- 下段：おみくじ・セトリ切り替えボタン（2つ並び） -->
-      <div class="grid grid-cols-2 gap-2 w-full">
-        <button type="button" onclick="switchToolSubTab('omikuji')"
-          class="w-full py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-pink-500 text-white shadow-sm text-center flex items-center justify-center gap-1.5 transition active:scale-95">
-          <span>🪄</span>
-          <span>今日の1曲おみくじ</span>
-        </button>
-        <button type="button" onclick="switchToolSubTab('setlist')"
-          class="w-full py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 text-center flex items-center justify-center gap-1.5 transition active:scale-95">
-          <span>📝</span>
-          <span>理想セトリメーカー</span>
-        </button>
-      </div>
-    </div>
-<!-- ... existing code ... -->
+        <!-- ==================== タブ3: 遊び・ツール（おみくじ ＆ セトリメーカー） ==================== -->
+        <div id="tab-play" class="tab-panel hidden space-y-5">
+            <!-- 「遊び・ツール」タブ内の切り替えボタンエリア -->
+            <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-2.5 shadow-sm border border-pink-100 w-full space-y-2">
+                <!-- 上段：横長の「モノノフチャット」ボタン -->
+                <a href="chat.html"
+                   class="w-full py-3 px-4 rounded-xl font-extrabold text-sm sm:text-base bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm flex items-center justify-center gap-2 hover:opacity-95 transition active:scale-[0.99] no-underline">
+                    <span>💬 モノノフチャットに参加する！</span>
+                    <span class="text-[10px] font-bold bg-white/25 px-2 py-0.5 rounded-full">誰でもOK</span>
+                </a>
+                <!-- 下段：おみくじ・セトリ切り替えボタン（2つ並び） -->
+                <div class="grid grid-cols-2 gap-2 w-full">
+                    <button type="button" id="sub-btn-omikuji" onclick="switchPlaySub('omikuji')"
+                            class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-momoPink text-white shadow-sm flex items-center justify-center gap-1.5 transition">
+                        <span>🪄</span>
+                        <span>今日の1曲おみくじ</span>
+                    </button>
+                    <button type="button" id="sub-btn-setlist" onclick="switchPlaySub('setlist')"
+                            class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-gray-600 hover:bg-pink-50 flex items-center justify-center gap-1.5 transition">
+                        <span>📝</span>
+                        <span>理想セトリメーカー</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- サブパネルA: 今日の1曲＆名言おみくじ -->
+            <div id="play-panel-omikuji" class="max-w-xl mx-auto space-y-5">
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xl border-4 border-momoPink/70 text-center">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50 text-momoPink text-xs font-extrabold mb-2">
+                        毎日引ける運試し！
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 mb-1">今日の1曲＆名言おみくじ</h2>
+                    <p class="text-xs sm:text-sm text-gray-600 font-bold mb-4">今の気分を選んで、今日の推し曲と応援メッセージを引こう！</p>
+
+                    <!-- 気分フィルターボタン -->
+                    <div class="flex flex-wrap justify-center gap-2 mb-5">
+                        <button type="button" data-mood="all" onclick="selectMood('all')" class="mood-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-momoPink text-white shadow-sm transition">🍀 なんでも！</button>
+                        <button type="button" data-mood="hype" onclick="selectMood('hype')" class="mood-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-gray-100 text-gray-600 hover:bg-pink-50 transition">🔥 テンション上げたい</button>
+                        <button type="button" data-mood="cheer" onclick="selectMood('cheer')" class="mood-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-gray-100 text-gray-600 hover:bg-pink-50 transition">✨ 元気・励まし</button>
+                        <button type="button" data-mood="emo" onclick="selectMood('emo')" class="mood-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-gray-100 text-gray-600 hover:bg-pink-50 transition">💧 エモい・泣ける</button>
+                    </div>
 
                     <!-- おみくじ箱＆結果エリア -->
                     <div id="omikuji-stage" class="bg-gradient-to-b from-pink-50/70 to-purple-50/50 rounded-2xl p-5 border-2 border-dashed border-pink-200 min-h-[220px] flex flex-col items-center justify-center">
-                        <div id="omikuji-idle" class="space-y-3">
-                            <div id="omikuji-box-icon" class="text-6xl select-none">🎁</div>
-                            <p class="text-sm font-extrabold text-gray-700">ボタンを押しておみくじを引いてね！</p>
-                        </div>
-
+<!-- ... existing code ... -->
                         <div id="omikuji-result" class="hidden w-full text-left space-y-4">
                             <div class="flex items-center justify-between gap-2">
                                 <span id="res-fortune" class="px-3.5 py-1 rounded-full text-sm font-extrabold bg-momoRed text-white shadow-sm">大吉</span>
