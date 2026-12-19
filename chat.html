@@ -169,6 +169,17 @@
     </div>
   </footer>
 
+  <!-- ========== 5. 退出確認モーダル ========== -->
+  <div id="leave-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-5 text-center border-2 border-pink-100">
+      <p class="text-sm font-extrabold text-gray-800 mb-4">チャットから退出してホームに戻りますか？</p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeLeaveModal()" class="flex-1 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition">キャンセル</button>
+        <button type="button" onclick="confirmLeaveChat()" class="flex-1 py-2.5 rounded-2xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold shadow transition">退出する</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Firebase設定（既存の mononofu-songelection プロジェクトを共用）
     const firebaseConfig = {
@@ -337,9 +348,18 @@
       });
     }
 
-    // 退出ボタン処理
+    // 退出ボタン処理（モーダル表示）
     function leaveChat() {
-      if (!confirm('チャットから退出してホームに戻りますか？')) return;
+      document.getElementById('leave-modal').classList.remove('hidden');
+      document.getElementById('leave-modal').classList.add('flex');
+    }
+
+    function closeLeaveModal() {
+      document.getElementById('leave-modal').classList.add('hidden');
+      document.getElementById('leave-modal').classList.remove('flex');
+    }
+
+    function confirmLeaveChat() {
       if (db) {
         if (currentUser.nickname) {
           db.collection('chat_messages').add({
