@@ -905,16 +905,15 @@
 
             btn.disabled = true;
             btn.textContent = "シャッフル中…♪";
-            res.classList.add('hidden');
-            idle.classList.remove('hidden');
-            boxIcon.classList.add('animate-shake');
+            if (res) res.classList.add('hidden');
+            if (idle) idle.classList.remove('hidden');
+            if (boxIcon) boxIcon.classList.add('animate-shake');
 
             setTimeout(() => {
-                boxIcon.classList.remove('animate-shake');
+                if (boxIcon) boxIcon.classList.remove('animate-shake');
                 const pool = currentMood === 'all' ? OMIKUJI_SONGS : OMIKUJI_SONGS.filter(s => s.mood === currentMood);
                 const pick = pool[Math.floor(Math.random() * pool.length)];
                 lastOmikuji = pick;
-
                 document.getElementById('res-fortune').textContent = pick.fortune;
                 document.getElementById('res-color-badge').textContent = "ラッキー推し色：" + pick.color;
                 document.getElementById('res-title').textContent = pick.title;
