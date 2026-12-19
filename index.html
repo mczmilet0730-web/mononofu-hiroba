@@ -12,6 +12,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome (アイコン用) -->
+    <!-- セトリ画像化用ライブラリ -->
+　　　<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <script>
@@ -644,6 +646,11 @@
 
                     <!-- シェア＆リセットボタン -->
                     <div class="pt-3 border-t-2 border-dashed border-pink-200 space-y-2.5">
+                        <button type="button" id="save-img-btn" onclick="saveSetlistImage()"
+        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white font-extrabold text-base shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+    <i class="fa-solid fa-image"></i>
+    <span id="save-img-btn-text">画像にして保存・シェア！（おすすめ）</span>
+</button>
                         <button type="button" onclick="copyShareText()"
                                 class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-momoRed via-momoPink to-momoPurple text-white font-extrabold text-base shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
                             <i class="fa-solid fa-share-nodes"></i>
