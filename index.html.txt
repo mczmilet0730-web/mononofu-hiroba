@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>モノノフ企画まとめ！</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 丸みがあって見やすい日本語フォント -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome (アイコン用) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        rounded: ['"M PLUS Rounded 1c"', 'sans-serif'],
+                    },
+                    colors: {
+                        momoRed: '#FF2A55',
+                        momoYellow: '#FFC800',
+                        momoPink: '#FF66B2',
+                        momoPurple: '#9B4DFF',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .animate-float { animation: floatSlow 3.5s ease-in-out infinite; }
+        @keyframes bounceGentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-1 { animation: bounceGentle 2.4s ease-in-out infinite 0s; }
+        .animate-bounce-2 { animation: bounceGentle 2.4s ease-in-out infinite 0.3s; }
+        .animate-bounce-3 { animation: bounceGentle 2.4s ease-in-out infinite 0.6s; }
+        .animate-bounce-4 { animation: bounceGentle 2.4s ease-in-out infinite 0.9s; }
+
+        @keyframes shakeBox {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            20% { transform: translateX(-6px) rotate(-6deg); }
+            40% { transform: translateX(6px) rotate(6deg); }
+            60% { transform: translateX(-5px) rotate(-4deg); }
+            80% { transform: translateX(5px) rotate(4deg); }
+        }
+        .animate-shake { animation: shakeBox 0.55s ease-in-out infinite; }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow { animation: spinSlow 6s linear infinite; }
+
+        .momo-bg-pattern {
+            background-color: #FFF9FB;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(255, 42, 85, 0.08) 0%, transparent 25%),
+                radial-gradient(circle at 85% 20%, rgba(255, 200, 0, 0.12) 0%, transparent 28%),
+                radial-gradient(circle at 20% 80%, rgba(255, 102, 178, 0.1) 0%, transparent 30%),
+                radial-gradient(circle at 85% 85%, rgba(155, 77, 255, 0.09) 0%, transparent 28%);
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 102, 178, 0.5); border-radius: 9999px; }
+        .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    </style>
+</head>
+<body class="font-rounded text-gray-800 momo-bg-pattern min-h-screen pb-28 selection:bg-pink-200 selection:text-pink-900">
+
+    <!-- 最上部の4色ストライプバー -->
+    <div class="w-full h-2.5 flex sticky top-0 z-40">
+        <div class="w-1/4 bg-momoRed"></div>
+        <div class="w-1/4 bg-momoYellow"></div>
+        <div class="w-1/4 bg-momoPink"></div>
+        <div class="w-1/4 bg-momoPurple"></div>
+    </div>
+
+    <!-- ヘッダーエリア -->
+    <header class="pt-5 pb-3 px-4 max-w-4xl mx-auto">
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-pink-100 relative overflow-hidden">
+            <div class="absolute -top-6 -right-6 opacity-10 pointer-events-none select-none">
+                <svg width="150" height="150" viewBox="0 0 100 100">
+                    <path d="M50 50 C30 20, 10 40, 50 50 Z" fill="#FF2A55"/>
+                    <path d="M50 50 C80 20, 90 40, 50 50 Z" fill="#FFC800"/>
+                    <path d="M50 50 C20 80, 40 90, 50 50 Z" fill="#FF66B2"/>
+                    <path d="M50 50 C80 80, 60 90, 50 50 Z" fill="#9B4DFF"/>
+                </svg>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center gap-5 relative z-10">
+                <div class="text-center md:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-red-50 via-yellow-50 to-purple-50 border border-pink-200 text-xs sm:text-sm font-extrabold text-pink-600 mb-1.5">
+                        <span class="w-2 h-2 rounded-full bg-momoRed"></span>
+                        <span class="w-2 h-2 rounded-full bg-momoYellow"></span>
+                        <span id="site-badge">ももいろクローバーZ</span>
+                        <span class="w-2 h-2 rounded-full bg-momoPink"></span>
+                        <span class="w-2 h-2 rounded-full bg-momoPurple"></span>
+                    </div>
+                    <h1 id="site-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900 leading-tight">
+                        モノノフ企画まとめ！
+                    </h1>
+                    <p id="site-desc" class="text-xs sm:text-sm text-gray-600 mt-1 font-bold">
+                        いろいろな企画をまとめたアプリ風サイト！随時更新していきます！！
+                    </p>
+                </div>
+
+                <!-- 桃ちびキャラマスコット -->
+                <div class="flex items-end justify-center gap-2 sm:gap-2.5 bg-gradient-to-b from-pink-50/70 to-purple-50/70 px-3.5 py-2.5 rounded-2xl border border-pink-100 shadow-inner shrink-0" aria-label="ももいろクローバーZ 桃キャラクター">
+                    <!-- KANAKO -->
+                    <div class="flex flex-col items-center animate-bounce-1">
+                        <svg class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm" viewBox="0 0 90 85">
+                            <ellipse cx="28" cy="76" rx="14" ry="5" transform="rotate(-12 28 76)" fill="#22A855"/>
+                            <ellipse cx="62" cy="76" rx="14" ry="5" transform="rotate(12 62 76)" fill="#22A855"/>
+                            <path d="M45 6 C53 16, 80 34, 80 57 C80 73, 66 78, 45 78 C24 78, 10 73, 10 57 C10 34, 37 16, 45 6 Z" fill="#FF2A55"/>
+                            <path d="M45 10 C32 24, 18 39, 18 56 C18 66, 26 71, 35 73 C25 68, 22 57, 25 45 C29 31, 39 19, 45 10 Z" fill="#FF5C7C" opacity="0.45"/>
+                            <ellipse cx="45" cy="52" rx="22" ry="19" fill="#FFF3E6"/>
+                            <path d="M23 48 Q26 32 45 32 Q64 32 67 48 Q58 40 49 46 L45 39 L41 46 Q32 40 23 48 Z" fill="#7A4930"/>
+                            <path d="M31 45 Q36 42 40 45" stroke="#2D2424" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M50 45 Q54 42 59 45" stroke="#2D2424" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M30 50 L28 48 M33 48 L32 46" stroke="#2D2424" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M60 50 L62 48 M57 48 L58 46" stroke="#2D2424" stroke-width="1.6" stroke-linecap="round"/>
+                            <ellipse cx="36" cy="52" rx="4.2" ry="4.8" fill="#2D2424"/>
+                            <ellipse cx="54" cy="52" rx="4.2" ry="4.8" fill="#2D2424"/>
+                            <circle cx="34.8" cy="50.5" r="1.6" fill="#FFFFFF"/>
+                            <circle cx="52.8" cy="50.5" r="1.6" fill="#FFFFFF"/>
+                            <circle cx="29" cy="58" r="2.6" fill="#FF758F" opacity="0.7"/>
+                            <circle cx="61" cy="58" r="2.6" fill="#FF758F" opacity="0.7"/>
+                            <path d="M40 61 Q45 65 50 61" stroke="#2D2424" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        </svg>
+                        <span class="text-[9px] font-extrabold text-momoRed bg-red-50 px-1.5 py-0.5 rounded-full border border-red-200 mt-0.5 tracking-tight">KANAKO</span>
+                    </div>
+                    <!-- SHIORI -->
+                    <div class="flex flex-col items-center animate-bounce-2">
+                        <svg class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm" viewBox="0 0 90 85">
+                            <ellipse cx="28" cy="76" rx="14" ry="5" transform="rotate(-12 28 76)" fill="#22A855"/>
+                            <ellipse cx="62" cy="76" rx="14" ry="5" transform="rotate(12 62 76)" fill="#22A855"/>
+                            <path d="M45 6 C53 16, 80 34, 80 57 C80 73, 66 78, 45 78 C24 78, 10 73, 10 57 C10 34, 37 16, 45 6 Z" fill="#FFD000"/>
+                            <path d="M45 10 C32 24, 18 39, 18 56 C18 66, 26 71, 35 73 C25 68, 22 57, 25 45 C29 31, 39 19, 45 10 Z" fill="#FFE66D" opacity="0.55"/>
+                            <ellipse cx="45" cy="52" rx="22" ry="19" fill="#FFF3E6"/>
+                            <path d="M23 48 Q26 32 45 32 Q64 32 67 48 Q56 42 45 43 Q34 42 23 48 Z" fill="#B5723E"/>
+                            <path d="M31 45 Q36 42 40 45" stroke="#2D2424" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M50 45 Q54 42 59 45" stroke="#2D2424" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M30 50 L28 48 M33 48 L32 46" stroke="#2D2424" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M60 50 L62 48 M57 48 L58 46" stroke="#2D2424" stroke-width="1.6" stroke-linecap="round"/>
+                            <ellipse cx="36" cy="52" rx="4.6" ry="5.2" fill="#2D2424"/>
+                            <ellipse cx="54" cy="52" rx="4.6" ry="5.2" fill="#2D2424"/>
+                            <circle cx="34.6" cy="50.2" r="1.8" fill="#FFFFFF"/>
+                            <circle cx="52.6" cy="50.2" r="1.8" fill="#FFFFFF"/>
+                            <circle cx="29" cy="58" r="2.6" fill="#FF8FA3" opacity="0.65"/>
+                            <circle cx="61" cy="58" r="2.6" fill="#FF8FA3" opacity="0.65"/>
+                            <ellipse cx="45" cy="62" rx="2.4" ry="2.8" fill="#FF6B8B"/>
+                        </svg>
+                        <span class="text-[9px] font-extrabold text-amber-700 bg-yellow-50 px-1.5 py-0.5 rounded-full border border-yellow-300 mt-0.5 tracking-tight">SHIORI</span>
+                    </div>
+                    <!-- AYAKA -->
+                    <div class="flex flex-col items-center animate-bounce-3">
+                        <svg class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm" viewBox="0 0 90 85">
+                            <ellipse cx="28" cy="76" rx="14" ry="5" transform="rotate(-12 28 76)" fill="#22A855"/>
+                            <ellipse cx="62" cy="76" rx="14" ry="5" transform="rotate(12 62 76)" fill="#22A855"/>
+                            <path d="M45 6 C53 16, 80 34, 80 57 C80 73, 66 78, 45 78 C24 78, 10 73, 10 57 C10 34, 37 16, 45 6 Z" fill="#FF66B2"/>
+                            <path d="M45 10 C32 24, 18 39, 18 56 C18 66, 26 71, 35 73 C25 68, 22 57, 25 45 C29 31, 39 19, 45 10 Z" fill="#FF99CC" opacity="0.5"/>
+                            <ellipse cx="45" cy="52" rx="22" ry="19" fill="#FFF3E6"/>
+                            <path d="M23 49 Q26 32 45 32 Q64 32 67 49 Q57 38 43 44 Q33 41 23 49 Z" fill="#8C2D38"/>
+                            <path d="M31 45 Q36 42 40 45" stroke="#2D2424" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M50 45 Q54 42 59 45" stroke="#2D2424" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M30 50 L28 48 M33 48 L32 46" stroke="#2D2424" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M60 50 L62 48 M57 48 L58 46" stroke="#2D2424" stroke-width="1.6" stroke-linecap="round"/>
+                            <ellipse cx="36" cy="52" rx="4.2" ry="4.6" fill="#2D2424"/>
+                            <ellipse cx="54" cy="52" rx="4.2" ry="4.6" fill="#2D2424"/>
+                            <circle cx="34.8" cy="50.5" r="1.6" fill="#FFFFFF"/>
+                            <circle cx="52.8" cy="50.5" r="1.6" fill="#FFFFFF"/>
+                            <circle cx="29" cy="58" r="2.8" fill="#FF66B2" opacity="0.7"/>
+                            <circle cx="61" cy="58" r="2.8" fill="#FF66B2" opacity="0.7"/>
+                            <path d="M39 60 Q45 67 51 60 Z" fill="#FF4D88" stroke="#2D2424" stroke-width="1.4" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="text-[9px] font-extrabold text-momoPink bg-pink-50 px-1.5 py-0.5 rounded-full border border-pink-200 mt-0.5 tracking-tight">AYAKA</span>
+                    </div>
+                    <!-- RENI -->
+                    <div class="flex flex-col items-center animate-bounce-4">
+                        <svg class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm" viewBox="0 0 90 85">
+                            <ellipse cx="28" cy="76" rx="14" ry="5" transform="rotate(-12 28 76)" fill="#22A855"/>
+                            <ellipse cx="62" cy="76" rx="14" ry="5" transform="rotate(12 62 76)" fill="#22A855"/>
+                            <path d="M45 6 C53 16, 80 34, 80 57 C80 73, 66 78, 45 78 C24 78, 10 73, 10 57 C10 34, 37 16, 45 6 Z" fill="#9B4DFF"/>
+                            <path d="M45 10 C32 24, 18 39, 18 56 C18 66, 26 71, 35 73 C25 68, 22 57, 25 45 C29 31, 39 19, 45 10 Z" fill="#C499FF" opacity="0.5"/>
+                            <ellipse cx="45" cy="52" rx="22" ry="19" fill="#FFF3E6"/>
+                            <path d="M23 48 Q26 32 45 32 Q64 32 67 48 Q58 41 51 45 L47 40 L43 45 L39 40 L35 45 Q29 41 23 48 Z" fill="#5C5663"/>
+                            <path d="M31 44 Q36 41 40 44" stroke="#2D2424" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M50 44 Q54 41 59 44" stroke="#2D2424" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M31 53 Q36 47 41 53" stroke="#2D2424" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                            <path d="M49 53 Q54 47 59 53" stroke="#2D2424" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                            <circle cx="29" cy="58" r="2.6" fill="#FF8FA3" opacity="0.7"/>
+                            <circle cx="61" cy="58" r="2.6" fill="#FF8FA3" opacity="0.7"/>
+                            <path d="M36 59 Q45 68 54 59 Q45 61 36 59 Z" fill="#FFFFFF" stroke="#2D2424" stroke-width="1.8" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="text-[9px] font-extrabold text-momoPurple bg-purple-50 px-1.5 py-0.5 rounded-full border border-purple-200 mt-0.5 tracking-tight">RENI</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ（タブで切り替え） -->
+    <main class="max-w-4xl mx-auto px-4 mt-2">
+
+        <!-- ==================== タブ1: ホーム ==================== -->
+        <div id="tab-home" class="tab-panel space-y-6">
+            <!-- 年末モノノフアンケート！バナー -->
+            <section>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSe7d-ADy28Lu40Y4uel-IyWB1emLsP9wJecagiU8TONn2-x_g/viewform?usp=header"
+                   target="_blank" rel="noopener noreferrer"
+                   class="block rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-momoRed via-momoPink to-momoPurple text-white shadow-2xl border-4 border-momoYellow relative overflow-hidden group hover:scale-[1.01] transition-all duration-300">
+                    <div class="absolute -right-6 -top-6 text-8xl text-white/15 pointer-events-none select-none rotate-12">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                        <div class="space-y-2">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-momoYellow text-gray-900 text-xs sm:text-sm font-extrabold shadow-md">
+                                <i class="fa-solid fa-fire text-momoRed"></i>
+                                <span>特別企画・投票受付中！</span>
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight drop-shadow-sm">
+                                年末モノノフアンケート！
+                            </h2>
+                            <p class="text-sm sm:text-base text-white/95 font-bold leading-relaxed">
+                                今年の思い出など、モノノフみんなの声を大募集！ぜひ回答してね♪
+                            </p>
+                        </div>
+                        <div class="shrink-0">
+                            <span class="w-full md:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white text-momoPink group-hover:bg-yellow-50 font-extrabold text-base shadow-xl transition">
+                                <span>アンケートに答える！</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </section>
+
+            <!-- クイックメニュー（アプリ風カードグリッド） -->
+            <section>
+                <h2 class="text-base sm:text-lg font-extrabold text-gray-800 mb-3 flex items-center gap-2 px-1">
+                    <i class="fa-solid fa-grip text-momoPink"></i> 開催中の企画メニュー
+                </h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
+                    <button type="button" onclick="switchTab('quiz')" class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-red-200 shadow-md hover:shadow-lg transition text-left flex flex-col justify-between group">
+                        <div class="w-11 h-11 rounded-2xl bg-red-100 text-momoRed flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-microphone-lines"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold text-momoRed mb-0.5">毎週・毎月</div>
+                            <div class="text-sm sm:text-base font-extrabold text-gray-900">クイズ＆検定</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="switchTab('omikuji')" class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-pink-200 shadow-md hover:shadow-lg transition text-left flex flex-col justify-between group relative overflow-hidden">
+                        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-momoPink text-white text-[10px] font-extrabold">人気</span>
+                        <div class="w-11 h-11 rounded-2xl bg-pink-100 text-momoPink flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-wand-sparkles"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold text-momoPink mb-0.5">毎日引ける！</div>
+                            <div class="text-sm sm:text-base font-extrabold text-gray-900">今日の1曲おみくじ</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="switchTab('setlist')" class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-rose-200 shadow-md hover:shadow-lg transition text-left flex flex-col justify-between group relative overflow-hidden">
+                        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-momoRed text-white text-[10px] font-extrabold">NEW</span>
+                        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-momoRed flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-list-ol"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold text-momoRed mb-0.5">シェアできる！</div>
+                            <div class="text-sm sm:text-base font-extrabold text-gray-900">理想セトリメーカー</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="switchTab('mbti')" class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-purple-200 shadow-md hover:shadow-lg transition text-left flex flex-col justify-between group">
+                        <div class="w-11 h-11 rounded-2xl bg-purple-100 text-momoPurple flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-puzzle-piece"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold text-momoPurple mb-0.5">性格診断</div>
+                            <div class="text-sm sm:text-base font-extrabold text-gray-900">モノノフMBTI</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="switchTab('history')" class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-yellow-300 shadow-md hover:shadow-lg transition text-left flex flex-col justify-between group col-span-2 sm:col-span-1">
+                        <div class="w-11 h-11 rounded-2xl bg-yellow-100 text-amber-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold text-amber-700 mb-0.5">殿堂入り</div>
+                            <div class="text-sm sm:text-base font-extrabold text-gray-900">正解者履歴</div>
+                        </div>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== タブ2: クイズ・検定 ==================== -->
+        <div id="tab-quiz" class="tab-panel hidden space-y-6">
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 歌詞クイズカード -->
+                <article id="quiz-card" class="bg-white rounded-3xl p-6 sm:p-7 shadow-xl border-4 border-momoRed/80 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-3 -bottom-3 text-7xl text-red-500/10 pointer-events-none select-none animate-float">
+                        <i class="fa-solid fa-music"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <span id="quiz-cycle-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-momoRed text-white shadow-sm">
+                                <i class="fa-solid fa-rotate"></i> 毎週問題切り替わり！
+                            </span>
+                            <span id="quiz-number-badge" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-red-50 text-momoRed border-2 border-red-200">
+                                ただいま No.6 開催中！
+                            </span>
+                        </div>
+                        <h2 id="quiz-title" class="text-2xl font-extrabold text-gray-900 mb-2 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-red-100 text-momoRed flex items-center justify-center text-base shrink-0">
+                                <i class="fa-solid fa-microphone-lines"></i>
+                            </span>
+                            <span>歌詞クイズ！</span>
+                        </h2>
+                        <p id="quiz-desc" class="text-gray-700 text-sm sm:text-base leading-relaxed mb-4 font-medium">
+                            あの名曲のワンフレーズ、正確に覚えてるかな？毎週新しい問題にチャレンジしよう！
+                        </p>
+                        <div class="bg-red-50/90 rounded-2xl p-3.5 mb-5 border border-red-200 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-red-100 text-momoRed flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-regular fa-clock"></i>
+                            </div>
+                            <div>
+                                <div id="quiz-deadline-label" class="text-xs font-bold text-red-700">回答期限</div>
+                                <div id="quiz-deadline" class="text-sm sm:text-base font-extrabold text-gray-900">
+                                    土曜日の23:59まで！
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative z-10 space-y-2.5">
+                        <a id="quiz-link" href="javascript:void(0)" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-momoRed to-momoPink text-white font-extrabold text-lg shadow-lg flex items-center justify-center gap-3 transition active:scale-95">
+                            <span id="quiz-btn-text">No.6 に挑戦する！</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-base"></i>
+                        </a>
+                        <button type="button" onclick="openHistoryModal('quiz')" class="w-full py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-momoRed border-2 border-red-200 font-extrabold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-trophy text-amber-500"></i>
+                            <span>過去の全問正解者履歴を見る</span>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- ももクロ検定カード -->
+                <article id="exam-card" class="bg-white rounded-3xl p-6 sm:p-7 shadow-xl border-4 border-momoYellow flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-3 -bottom-3 text-7xl text-yellow-500/15 pointer-events-none select-none animate-float">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <span id="exam-cycle-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-momoYellow text-gray-900 shadow-sm">
+                                <i class="fa-solid fa-calendar-check"></i> 毎月開催！
+                            </span>
+                            <span id="exam-round-badge" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-purple-50 text-momoPurple border-2 border-purple-200">
+                                開催中！
+                            </span>
+                        </div>
+                        <h2 id="exam-title" class="text-2xl font-extrabold text-gray-900 mb-2 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-yellow-100 text-yellow-600 flex items-center justify-center text-base shrink-0">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </span>
+                            <span>ももクロ検定！</span>
+                        </h2>
+                        <p id="exam-desc" class="text-gray-700 text-sm sm:text-base leading-relaxed mb-4 font-medium">
+                            ももクロの知識を総動員して全問正解（博士ノフ）を目指そう！
+                        </p>
+                        <div class="bg-yellow-50/90 rounded-2xl p-3.5 mb-5 border border-yellow-200 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-yellow-200/80 text-yellow-800 flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-regular fa-clock"></i>
+                            </div>
+                            <div>
+                                <div id="exam-deadline-label" class="text-xs font-bold text-yellow-800">受験期限</div>
+                                <div id="exam-deadline" class="text-sm sm:text-base font-extrabold text-gray-900">
+                                    12/31 23:59締め切り！
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative z-10 space-y-2.5">
+                        <a id="exam-link" href="javascript:void(0)" class="w-full py-4 px-5 rounded-2xl font-extrabold text-base sm:text-lg shadow-md flex items-center justify-center gap-2 text-center transition active:scale-95">
+                            <span id="exam-btn-text">受験する！</span>
+                        </a>
+                        <button type="button" onclick="openHistoryModal('exam')" class="w-full py-2.5 px-4 rounded-xl bg-purple-50 hover:bg-purple-100 text-momoPurple border-2 border-purple-200 font-extrabold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-crown text-amber-500"></i>
+                            <span>過去の全問正解者履歴を見る</span>
+                        </button>
+                    </div>
+                </article>
+            </section>
+        </div>
+
+        <!-- ==================== タブ3: 今日の1曲おみくじ ==================== -->
+        <div id="tab-omikuji" class="tab-panel hidden">
+            <div class="max-w-lg mx-auto space-y-5">
+                <div class="bg-white/95 rounded-3xl p-5 sm:p-6 shadow-xl border-4 border-momoPink/70 text-center">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50 text-momoPink border border-pink-200 text-xs font-extrabold mb-2">
+                        <i class="fa-solid fa-sparkles"></i> 毎日引ける運試し！
+                    </span>
+                    <h2 class="text-2xl font-extrabold text-gray-900 mb-1">今日の1曲＆名言おみくじ</h2>
+                    <p class="text-xs sm:text-sm text-gray-600 font-bold mb-4">今の気分を選んで、今日の推し曲と応援メッセージを引こう！</p>
+
+                    <!-- 気分フィルター -->
+                    <div class="flex flex-wrap justify-center gap-1.5 mb-5" id="mood-filters">
+                        <button type="button" data-mood="all" onclick="selectMood('all')" class="mood-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-momoPink text-white shadow-sm transition">
+                            🍀 なんでも！
+                        </button>
+                        <button type="button" data-mood="hype" onclick="selectMood('hype')" class="mood-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-gray-100 text-gray-600 hover:bg-red-50 transition">
+                            🔥 テンション上げたい
+                        </button>
+                        <button type="button" data-mood="cheer" onclick="selectMood('cheer')" class="mood-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-gray-100 text-gray-600 hover:bg-yellow-50 transition">
+                            ✨ 元気・励まし
+                        </button>
+                        <button type="button" data-mood="emo" onclick="selectMood('emo')" class="mood-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-gray-100 text-gray-600 hover:bg-purple-50 transition">
+                            💧 エモい・泣ける
+                        </button>
+                    </div>
+
+                    <!-- おみくじ箱＆結果エリア -->
+                    <div id="omikuji-stage" class="bg-gradient-to-b from-pink-50/70 to-purple-50/50 rounded-2xl p-5 border-2 border-dashed border-pink-200 min-h-[220px] flex flex-col items-center justify-center">
+                        <div id="omikuji-idle" class="space-y-3">
+                            <div id="omikuji-box-icon" class="text-6xl select-none">🎁</div>
+                            <p class="text-sm font-extrabold text-gray-700">ボタンを押しておみくじを引いてね！</p>
+                        </div>
+
+                        <div id="omikuji-result" class="hidden w-full text-left space-y-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="res-fortune" class="px-3.5 py-1 rounded-full text-sm font-extrabold bg-momoRed text-white shadow-sm">大吉</span>
+                                <span id="res-color-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-white border border-gray-200 text-gray-700">ラッキー推し色：赤</span>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-4 shadow-sm border border-pink-100 flex items-center gap-3.5">
+                                <div id="res-disc" class="w-12 h-12 rounded-full bg-gradient-to-tr from-momoRed to-momoPink text-white flex items-center justify-center text-xl shrink-0 animate-spin-slow shadow-md">
+                                    <i class="fa-solid fa-compact-disc"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-bold text-gray-400">今日の1曲</div>
+                                    <div id="res-title" class="text-lg font-extrabold text-gray-900 truncate">行くぜっ！怪盗少女</div>
+                                    <div id="res-action" class="text-xs font-bold text-momoPink mt-0.5">ラッキーアクション：エビ反りジャンプ！</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white/90 rounded-2xl p-3.5 border border-purple-100">
+                                <div class="text-[11px] font-extrabold text-momoPurple mb-1"><i class="fa-solid fa-comment-dots mr-1"></i>今日の応援メッセージ</div>
+                                <p id="res-message" class="text-sm font-bold text-gray-700 leading-relaxed"></p>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="text-[11px] font-extrabold text-gray-500 text-center">今すぐ聴く・観る！</div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <a id="link-youtube" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow-sm transition active:scale-95">
+                                        <i class="fa-brands fa-youtube text-sm"></i> MV
+                                    </a>
+                                    <a id="link-spotify" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow-sm transition active:scale-95">
+                                        <i class="fa-brands fa-spotify text-sm"></i> Spotify
+                                    </a>
+                                    <a id="link-apple" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:opacity-90 text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow-sm transition active:scale-95">
+                                        <i class="fa-brands fa-apple text-sm"></i> Apple
+                                    </a>
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="shareOmikuji()" class="w-full py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition active:scale-95">
+                                <i class="fa-solid fa-share-nodes"></i> <span id="share-btn-label">結果をコピーしてシェア！</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="draw-btn" onclick="drawOmikuji()" class="mt-5 w-full py-4 rounded-2xl bg-gradient-to-r from-momoRed via-momoPink to-momoPurple hover:opacity-95 text-white font-extrabold text-lg shadow-lg transition transform active:scale-95">
+                        🔮 おみくじを引く！
+                    </button>
+                </div>
+
+                <!-- 最近の履歴 -->
+                <div class="bg-white/95 rounded-3xl p-4 sm:p-5 shadow-md border-2 border-pink-100">
+                    <h3 class="text-xs font-extrabold text-gray-500 mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock-rotate-left text-momoPink"></i> 最近引いた1曲（直近3件）
+                    </h3>
+                    <div id="omikuji-history-list" class="space-y-2 text-xs text-gray-500 font-bold">
+                        まだ履歴がありません。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== タブ4: 理想のライブセトリメーカー ==================== -->
+        <div id="tab-setlist" class="tab-panel hidden">
+            <div class="max-w-xl mx-auto space-y-5">
+                <!-- タイトル＆名前＆会場 -->
+                <section class="bg-white/95 rounded-3xl p-5 shadow-md border-2 border-pink-100 space-y-3">
+                    <div class="text-center pb-1">
+                        <h2 class="text-xl font-extrabold text-gray-900">理想のライブセトリメーカー</h2>
+                        <p class="text-xs text-gray-600 font-bold mt-0.5">overture＆アンコール確定！名前と会場も入れてシェアしよう！</p>
+                    </div>
+                    <div>
+                        <label for="user-name" class="block text-xs font-extrabold text-gray-600 mb-1">
+                            <i class="fa-solid fa-user text-momoPink mr-1"></i>あなたの名前（「〇〇の理想セトリ」になります）
+                        </label>
+                        <input type="text" id="user-name" placeholder="例：かなこ推しノフ" oninput="updatePreviewTitle()"
+                               class="w-full px-4 py-2.5 rounded-2xl border-2 border-pink-200 focus:border-momoPink focus:outline-none font-bold text-sm bg-pink-50/30">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="live-title" class="block text-xs font-extrabold text-gray-600 mb-1">
+                                <i class="fa-solid fa-star text-momoYellow mr-1"></i>ライブのタイトル（任意）
+                            </label>
+                            <input type="text" id="live-title" placeholder="例：俺の最強ライブ 2026" oninput="updatePreviewTitle()"
+                                   class="w-full px-4 py-2.5 rounded-2xl border-2 border-yellow-200 focus:border-momoYellow focus:outline-none font-bold text-sm bg-yellow-50/30">
+                        </div>
+                        <div>
+                            <label for="live-venue" class="block text-xs font-extrabold text-gray-600 mb-1">
+                                <i class="fa-solid fa-location-dot text-momoRed mr-1"></i>ライブ会場（任意）
+                            </label>
+                            <input type="text" id="live-venue" placeholder="例：東京ドーム / 国立競技場" oninput="updatePreviewTitle()"
+                                   class="w-full px-4 py-2.5 rounded-2xl border-2 border-red-200 focus:border-momoRed focus:outline-none font-bold text-sm bg-red-50/30">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 曲を追加するパネル -->
+                <section class="bg-white/95 rounded-3xl p-5 shadow-md border-2 border-purple-100 space-y-3">
+                    <h3 class="text-sm font-extrabold text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus-circle text-momoPurple"></i> 曲・MCを追加する
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-2xl">
+                        <button type="button" id="target-main" onclick="setAddTarget('main')"
+                                class="py-2 rounded-xl text-xs font-extrabold bg-momoRed text-white shadow-sm transition">
+                            本編に追加
+                        </button>
+                        <button type="button" id="target-encore" onclick="setAddTarget('encore')"
+                                class="py-2 rounded-xl text-xs font-extrabold text-gray-600 hover:text-gray-900 transition">
+                            アンコールに追加
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="song-select" class="flex-1 px-3 py-2.5 rounded-2xl border-2 border-gray-200 focus:border-momoPurple focus:outline-none font-bold text-sm bg-white">
+                            <option value="">代表曲リストから選ぶ…</option>
+                        </select>
+                        <button type="button" onclick="addSelectedSong()"
+                                class="px-4 py-2.5 rounded-2xl bg-momoPurple hover:opacity-90 text-white font-extrabold text-sm shrink-0 shadow-sm active:scale-95 transition">
+                            追加
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="custom-song" placeholder="好きな曲名・MCなどを自由入力…"
+                               class="flex-1 px-3 py-2.5 rounded-2xl border-2 border-gray-200 focus:border-momoPink focus:outline-none font-bold text-sm bg-white">
+                        <button type="button" onclick="addCustomSong()"
+                                class="px-4 py-2.5 rounded-2xl bg-momoPink hover:opacity-90 text-white font-extrabold text-sm shrink-0 shadow-sm active:scale-95 transition">
+                            追加
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        <button type="button" onclick="addItem('【MC】')" class="px-3 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-extrabold transition">+ MC</button>
+                        <button type="button" onclick="addItem('【衣装チェンジ / VTR】')" class="px-3 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-extrabold transition">+ 衣装チェンジ / VTR</button>
+                        <button type="button" onclick="randomFill()" class="px-3 py-1 rounded-full bg-yellow-100 hover:bg-yellow-200 text-amber-800 text-xs font-extrabold transition ml-auto">
+                            <i class="fa-solid fa-shuffle mr-1"></i>おまかせで埋める
+                        </button>
+                    </div>
+                </section>
+
+                <!-- セトリプレビュー＆並び替え -->
+                <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-xl border-4 border-momoRed/70 space-y-4">
+                    <div class="text-center border-b-2 border-dashed border-pink-200 pb-3 space-y-1">
+                        <h3 id="preview-heading" class="text-xl font-extrabold text-gray-900">〇〇の理想セトリ</h3>
+                        <p id="preview-sub" class="text-xs font-bold text-momoPink hidden"></p>
+                        <p id="preview-venue" class="text-xs font-extrabold text-gray-600 hidden"></p>
+                    </div>
+
+                    <!-- 本編エリア -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-momoRed"><i class="fa-solid fa-fire mr-1"></i>本編（<span id="main-count">0</span>曲）</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-gradient-to-r from-momoRed via-momoPink to-momoPurple text-white px-4 py-2.5 rounded-2xl shadow-sm">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="px-2 py-0.5 rounded-full bg-white/25 text-[10px] font-extrabold shrink-0">確定</span>
+                                <span class="text-sm font-extrabold truncate">overture 〜ももいろクローバーZ参上！！〜</span>
+                            </div>
+                            <i class="fa-solid fa-lock text-xs opacity-80 shrink-0"></i>
+                        </div>
+                        <div id="main-list" class="space-y-2"></div>
+                    </div>
+
+                    <!-- 確定 アンコール -->
+                    <div class="space-y-2 pt-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-momoPurple"><i class="fa-solid fa-sparkles mr-1"></i>アンコール（<span id="encore-count">0</span>曲）</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-gradient-to-r from-amber-400 to-momoYellow text-gray-900 px-4 py-2.5 rounded-2xl shadow-sm">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="px-2 py-0.5 rounded-full bg-white/60 text-[10px] font-extrabold shrink-0">確定</span>
+                                <span class="text-sm font-extrabold truncate">ENCORE</span>
+                            </div>
+                            <i class="fa-solid fa-lock text-xs opacity-70 shrink-0"></i>
+                        </div>
+                        <div id="encore-list" class="space-y-2"></div>
+                    </div>
+
+                    <!-- シェア＆リセットボタン -->
+                    <div class="pt-3 border-t-2 border-dashed border-pink-200 space-y-2.5">
+                        <button type="button" onclick="copyShareText()"
+                                class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-momoRed via-momoPink to-momoPurple text-white font-extrabold text-base shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i class="fa-solid fa-share-nodes"></i>
+                            <span id="copy-btn-text">セトリをコピーしてシェア！</span>
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="shareToX()"
+                                    class="py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="fa-brands fa-x-twitter"></i> Xに投稿する
+                            </button>
+                            <button type="button" onclick="resetSetlist()"
+                                    class="py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="fa-solid fa-trash-can"></i> 最初からやり直す
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ==================== タブ5: MBTI診断 ==================== -->
+        <div id="tab-mbti" class="tab-panel hidden">
+            <section class="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-purple-50 via-pink-50 to-yellow-50 shadow-xl border-4 border-dashed border-momoPurple/70 relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 text-8xl text-momoPurple/10 pointer-events-none select-none animate-float">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                    <div class="space-y-2">
+                        <div id="mbti-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-momoPurple text-white text-xs sm:text-sm font-extrabold shadow-sm">
+                            <i class="fa-solid fa-sparkles text-momoYellow"></i>
+                            <span>12/18 15:00 スタート！</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 flex items-center gap-2">
+                            <span class="w-9 h-9 rounded-full bg-purple-100 text-momoPurple flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-solid fa-puzzle-piece"></i>
+                            </span>
+                            <span>モノノフMBTI診断！</span>
+                        </h2>
+                        <p id="mbti-desc" class="text-sm sm:text-base text-gray-700 font-bold leading-relaxed">
+                            あなたはどのタイプのモノノフ！？「モノノフMBTI診断」で自分の推し活タイプをチェックしてみよう♪
+                        </p>
+                    </div>
+                    <div class="shrink-0">
+                        <a id="mbti-link" href="javascript:void(0)" class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-white text-momoPurple border-2 border-purple-200 font-extrabold text-base shadow-sm">
+                            <span id="mbti-btn-text">MBTI診断を始める！</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== タブ6: 正解者履歴 ==================== -->
+        <div id="tab-history" class="tab-panel hidden">
+            <section class="bg-white/95 rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-purple-100">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-extrabold mb-1">
+                            <i class="fa-solid fa-star text-momoYellow"></i> HALL OF FAME
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">過去の全問正解者発表履歴</h2>
+                    </div>
+                    <div class="inline-flex p-1 rounded-2xl bg-gray-100 border border-gray-200">
+                        <button type="button" id="inline-tab-quiz" onclick="switchInlineHistoryTab('quiz')" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-momoRed text-white shadow-sm transition">
+                            <i class="fa-solid fa-music mr-1"></i>歌詞クイズ
+                        </button>
+                        <button type="button" id="inline-tab-exam" onclick="switchInlineHistoryTab('exam')" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-gray-600 hover:text-gray-900 transition">
+                            <i class="fa-solid fa-graduation-cap mr-1"></i>ももクロ検定
+                        </button>
+                    </div>
+                </div>
+                <div id="inline-history-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="max-w-4xl mx-auto px-4 mt-10 text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 border border-pink-100 text-xs font-bold text-gray-600 shadow-sm">
+            <span class="inline-flex gap-1">
+                <span class="w-2 h-2 rounded-full bg-momoRed"></span>
+                <span class="w-2 h-2 rounded-full bg-momoYellow"></span>
+                <span class="w-2 h-2 rounded-full bg-momoPink"></span>
+                <span class="w-2 h-2 rounded-full bg-momoPurple"></span>
+            </span>
+            <span id="footer-text">モノノフによるモノノフのための企画まとめサイト</span>
+        </div>
+    </footer>
+
+    <!-- アプリ風 固定ボトムナビゲーションバー（6タブ） -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-pink-100 shadow-[0_-4px_20px_rgba(255,102,178,0.12)] z-40 pb-safe">
+        <div class="max-w-xl mx-auto grid grid-cols-6 h-16">
+            <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-momoPink font-extrabold transition">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[9px]">ホーム</span>
+            </button>
+            <button type="button" data-tab="quiz" onclick="switchTab('quiz')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold transition">
+                <i class="fa-solid fa-microphone-lines text-base"></i>
+                <span class="text-[9px]">クイズ</span>
+            </button>
+            <button type="button" data-tab="omikuji" onclick="switchTab('omikuji')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold transition">
+                <i class="fa-solid fa-wand-sparkles text-base"></i>
+                <span class="text-[9px]">おみくじ</span>
+            </button>
+            <button type="button" data-tab="setlist" onclick="switchTab('setlist')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold transition">
+                <i class="fa-solid fa-list-ol text-base"></i>
+                <span class="text-[9px]">セトリ</span>
+            </button>
+            <button type="button" data-tab="mbti" onclick="switchTab('mbti')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold transition">
+                <i class="fa-solid fa-puzzle-piece text-base"></i>
+                <span class="text-[9px]">MBTI</span>
+            </button>
+            <button type="button" data-tab="history" onclick="switchTab('history')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold transition">
+                <i class="fa-solid fa-trophy text-base"></i>
+                <span class="text-[9px]">履歴</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 過去の全問正解者履歴モーダル -->
+    <div id="history-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closeHistoryModal()">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border-4 border-pink-200">
+            <div id="history-modal-header" class="px-6 py-4 bg-gradient-to-r from-momoRed to-momoPink text-white flex justify-between items-center">
+                <h3 id="history-modal-title" class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-momoYellow"></i> 過去の全問正解者履歴
+                </h3>
+                <button type="button" onclick="closeHistoryModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="px-6 pt-4 pb-2 bg-gray-50 border-b border-gray-200 flex gap-2">
+                <button type="button" id="modal-tab-quiz" onclick="renderHistoryModalContent('quiz')" class="flex-1 py-2 rounded-xl text-sm font-extrabold transition">
+                    <i class="fa-solid fa-music mr-1"></i> 歌詞クイズ 全問正解者
+                </button>
+                <button type="button" id="modal-tab-exam" onclick="renderHistoryModalContent('exam')" class="flex-1 py-2 rounded-xl text-sm font-extrabold transition">
+                    <i class="fa-solid fa-graduation-cap mr-1"></i> ももクロ検定 全問正解者
+                </button>
+            </div>
+            <div id="history-modal-body" class="p-5 sm:p-6 overflow-y-auto space-y-4"></div>
+            <div class="px-6 py-3.5 bg-gray-50 border-t border-gray-200 flex justify-end">
+                <button type="button" onclick="closeHistoryModal()" class="px-5 py-2 rounded-xl font-extrabold text-gray-700 bg-gray-200 hover:bg-gray-300 text-sm transition">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // タブ切り替え
+        // ==========================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.remove('text-gray-400', 'font-bold');
+                    btn.classList.add('text-momoPink', 'font-extrabold');
+                } else {
+                    btn.classList.add('text-gray-400', 'font-bold');
+                    btn.classList.remove('text-momoPink', 'font-extrabold');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // おみくじデータ＆ロジック
+        // ==========================================
+        const OMIKUJI_SONGS = [
+            { title: "行くぜっ！怪盗少女", mood: "hype", fortune: "超大吉", color: "赤（百田夏菜子）", colorClass: "from-momoRed to-rose-400", action: "思い切りジャンプしてスタート！", msg: "今日は勢いが味方する日！迷っていたらまずは飛び込んでみよう！" },
+            { title: "走れ！", mood: "emo", fortune: "大吉", color: "ピンク（佐々木彩夏）", colorClass: "from-momoPink to-pink-400", action: "お気に入りのプレイリストで通勤・通学", msg: "心がちょっと揺れる日でも、その気持ちごと前に進んで大丈夫。" },
+            { title: "労働讃歌", mood: "hype", fortune: "吉", color: "黄（玉井詩織）", colorClass: "from-momoYellow to-amber-400", action: "頑張った自分にご褒美スイーツ！", msg: "今日の努力はしっかり未来につながるよ。リズムに乗って乗り切ろう！" },
+            { title: "ツヨクツヨク", mood: "cheer", fortune: "大吉", color: "紫（高城れに）", colorClass: "from-momoPurple to-indigo-400", action: "深呼吸して胸を張る", msg: "昨日の自分より少しだけ強くなれる日。あなたのペースでOK！" },
+            { title: "モノノフニッポン", mood: "hype", fortune: "超大吉", color: "箱推し4色", colorClass: "from-momoRed via-momoYellow to-momoPurple", action: "推しグッズを1つ身につけて出かける", msg: "テンション最高潮！楽しいことが次々舞い込みそうな予感！" },
+            { title: "泣いてもいいんだよ", mood: "emo", fortune: "中吉", color: "赤（百田夏菜子）", colorClass: "from-momoRed to-momoPink", action: "今日はゆっくり休んで早めに寝る", msg: "無理して笑わなくて大丈夫。弱音を吐いたら、また明日歩き出せるよ。" },
+            { title: "仮想ディストピア", mood: "hype", fortune: "大吉", color: "紫（高城れに）", colorClass: "from-momoPurple to-momoPink", action: "新しいアイデアをメモに書き出す", msg: "ちょっとしたひらめきが大当たりしそう！直感を信じてみて。" },
+            { title: "サラバ、愛しき悲しみたちよ", mood: "cheer", fortune: "大吉", color: "黄（玉井詩織）", colorClass: "from-amber-400 to-momoRed", action: "嫌なことは全部書き出してポイッ", msg: "モヤモヤを手放すベストタイミング！心がスッと軽くなるよ。" },
+            { title: "クローバーとダイヤモンド", mood: "emo", fortune: "大吉", color: "箱推し4色", colorClass: "from-momoPink to-momoPurple", action: "身近な人に「ありがとう」を伝える", msg: "何気ない日常の中に、宝石みたいな瞬間が隠れている日。" },
+            { title: "笑一笑 〜シャオイーシャオ！〜", mood: "cheer", fortune: "超大吉", color: "ピンク（佐々木彩夏）", colorClass: "from-momoPink to-momoYellow", action: "鏡の前でニッコリ笑顔！", msg: "笑う門には福来る！あなたの笑顔が周りまでハッピーにする日。" }
+        ];
+
+        let currentMood = 'all';
+        let lastOmikuji = null;
+
+        function selectMood(mood) {
+            currentMood = mood;
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.className = btn.dataset.mood === mood
+                    ? "mood-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-momoPink text-white shadow-sm transition"
+                    : "mood-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-gray-100 text-gray-600 hover:bg-pink-50 transition";
+            });
+        }
+
+        function getMediaLinks(title) {
+            const q = encodeURIComponent("ももいろクローバーZ " + title);
+            return {
+                yt: "https://www.youtube.com/results?search_query=" + q + "+MV",
+                sp: "https://open.spotify.com/search/" + q,
+                am: "https://music.apple.com/jp/search?term=" + q
+            };
+        }
+
+        function drawOmikuji() {
+            const btn = document.getElementById('draw-btn');
+            const idle = document.getElementById('omikuji-idle');
+            const res = document.getElementById('omikuji-result');
+            const boxIcon = document.getElementById('omikuji-box-icon');
+
+            btn.disabled = true;
+            btn.textContent = "シャッフル中…♪";
+            res.classList.add('hidden');
+            idle.classList.remove('hidden');
+            boxIcon.classList.add('animate-shake');
+
+            setTimeout(() => {
+                boxIcon.classList.remove('animate-shake');
+                const pool = currentMood === 'all' ? OMIKUJI_SONGS : OMIKUJI_SONGS.filter(s => s.mood === currentMood);
+                const pick = pool[Math.floor(Math.random() * pool.length)];
+                lastOmikuji = pick;
+
+                document.getElementById('res-fortune').textContent = pick.fortune;
+                document.getElementById('res-color-badge').textContent = "ラッキー推し色：" + pick.color;
+                document.getElementById('res-title').textContent = pick.title;
+                document.getElementById('res-action').textContent = "ラッキーアクション：" + pick.action;
+                document.getElementById('res-message').textContent = pick.msg;
+                document.getElementById('res-disc').className = `w-12 h-12 rounded-full bg-gradient-to-tr ${pick.colorClass} text-white flex items-center justify-center text-xl shrink-0 animate-spin-slow shadow-md`;
+
+                const links = getMediaLinks(pick.title);
+                document.getElementById('link-youtube').href = links.yt;
+                document.getElementById('link-spotify').href = links.sp;
+                document.getElementById('link-apple').href = links.am;
+
+                idle.classList.add('hidden');
+                res.classList.remove('hidden');
+                btn.disabled = false;
+                btn.textContent = "🔮 もう一度引く！";
+                document.getElementById('share-btn-label').textContent = "結果をコピーしてシェア！";
+
+                saveOmikujiHistory(pick);
+            }, 650);
+        }
+
+        function shareOmikuji() {
+            if (!lastOmikuji) return;
+            const text = `【今日の1曲＆名言おみくじ】\n運勢：${lastOmikuji.fortune}\n今日の1曲：${lastOmikuji.title}\nラッキー推し色：${lastOmikuji.color}\n${lastOmikuji.msg}\n#ももクロ #モノノフ企画まとめ`;
+            navigator.clipboard.writeText(text).then(() => {
+                document.getElementById('share-btn-label').textContent = "✅ コピーしました！";
+            });
+        }
+
+        function saveOmikujiHistory(pick) {
+            const key = 'mcz_omikuji_history';
+            let hist = JSON.parse(localStorage.getItem(key) || '[]');
+            hist.unshift({ title: pick.title, fortune: pick.fortune, time: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) });
+            hist = hist.slice(0, 3);
+            localStorage.setItem(key, JSON.stringify(hist));
+            renderOmikujiHistory();
+        }
+
+        function renderOmikujiHistory() {
+            const hist = JSON.parse(localStorage.getItem('mcz_omikuji_history') || '[]');
+            const container = document.getElementById('omikuji-history-list');
+            if (hist.length === 0) {
+                container.innerHTML = 'まだ履歴がありません。';
+                return;
+            }
+            container.innerHTML = hist.map(h => {
+                const links = getMediaLinks(h.title);
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-pink-50/60 px-3 py-2 rounded-xl border border-pink-100">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-2 py-0.5 rounded-full bg-white text-momoRed border border-red-200 text-[10px] font-extrabold shrink-0">${escapeHtml(h.fortune)}</span>
+                            <span class="font-extrabold text-gray-800 truncate">${escapeHtml(h.title)}</span>
+                        </div>
+                        <a href="${links.yt}" target="_blank" rel="noopener noreferrer" class="text-red-600 hover:text-red-700 text-base shrink-0" title="YouTubeで探す">
+                            <i class="fa-brands fa-youtube"></i>
+                        </a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 理想のライブセトリ作成メーカー
+        // ==========================================
+        const PRESET_SONGS = [
+            "行くぜっ！怪盗少女", "走れ！", "サラバ、愛しき悲しみたちよ", "労働讃歌", "ツヨクツヨク",
+            "モノノフニッポン", "泣いてもいいんだよ", "仮想ディストピア", "クローバーとダイヤモンド",
+            "笑一笑 〜シャオイーシャオ！〜", "オレンジノート", "コノウタ", "灰とダイヤモンド",
+            "MOON PRIDE", "『Z』の誓い", "マホロバケーション", "青春賦", "白金の夜明け",
+            "BLAST!", "The Diamond Four", "stay gold", "Event Horizon", "一味同心", "レナセールセレナーデ", "Heroes"
+        ];
+
+        let mainList = [];
+        let encoreList = [];
+        let addTarget = 'main';
+
+        function initSetlist() {
+            const select = document.getElementById('song-select');
+            PRESET_SONGS.forEach(song => {
+                const opt = document.createElement('option');
+                opt.value = song;
+                opt.textContent = song;
+                select.appendChild(opt);
+            });
+            renderSetlistLists();
+            updatePreviewTitle();
+        }
+
+        function setAddTarget(target) {
+            addTarget = target;
+            const mainBtn = document.getElementById('target-main');
+            const encBtn = document.getElementById('target-encore');
+            if (target === 'main') {
+                mainBtn.className = "py-2 rounded-xl text-xs font-extrabold bg-momoRed text-white shadow-sm transition";
+                encBtn.className = "py-2 rounded-xl text-xs font-extrabold text-gray-600 hover:text-gray-900 transition";
+            } else {
+                encBtn.className = "py-2 rounded-xl text-xs font-extrabold bg-momoPurple text-white shadow-sm transition";
+                mainBtn.className = "py-2 rounded-xl text-xs font-extrabold text-gray-600 hover:text-gray-900 transition";
+            }
+        }
+
+        function updatePreviewTitle() {
+            const name = document.getElementById('user-name').value.trim() || "〇〇";
+            const sub = document.getElementById('live-title').value.trim();
+            const venue = document.getElementById('live-venue').value.trim();
+            document.getElementById('preview-heading').textContent = `${name}の理想セトリ`;
+
+            const subEl = document.getElementById('preview-sub');
+            if (sub) { subEl.textContent = sub; subEl.classList.remove('hidden'); }
+            else { subEl.classList.add('hidden'); }
+
+            const venueEl = document.getElementById('preview-venue');
+            if (venue) { venueEl.innerHTML = `<i class="fa-solid fa-location-dot text-momoRed mr-1"></i>${escapeHtml(venue)}`; venueEl.classList.remove('hidden'); }
+            else { venueEl.classList.add('hidden'); }
+        }
+
+        function addSelectedSong() {
+            const select = document.getElementById('song-select');
+            if (!select.value) return;
+            addItem(select.value);
+            select.value = "";
+        }
+
+        function addCustomSong() {
+            const input = document.getElementById('custom-song');
+            const val = input.value.trim();
+            if (!val) return;
+            addItem(val);
+            input.value = "";
+        }
+
+        function addItem(title) {
+            if (addTarget === 'main') mainList.push(title);
+            else encoreList.push(title);
+            renderSetlistLists();
+        }
+
+        function moveItem(type, index, dir) {
+            const list = type === 'main' ? mainList : encoreList;
+            const newIndex = index + dir;
+            if (newIndex < 0 || newIndex >= list.length) return;
+            [list[index], list[newIndex]] = [list[newIndex], list[index]];
+            renderSetlistLists();
+        }
+
+        function removeItem(type, index) {
+            if (type === 'main') mainList.splice(index, 1);
+            else encoreList.splice(index, 1);
+            renderSetlistLists();
+        }
+
+        function randomFill() {
+            const shuffled = [...PRESET_SONGS].sort(() => 0.5 - Math.random());
+            mainList = shuffled.slice(0, 6);
+            encoreList = shuffled.slice(6, 8);
+            renderSetlistLists();
+        }
+
+        function resetSetlist() {
+            if (mainList.length === 0 && encoreList.length === 0) return;
+            if (!confirm("作ったセトリをすべて消して最初からやり直しますか？")) return;
+            mainList = [];
+            encoreList = [];
+            renderSetlistLists();
+        }
+
+        function renderSetlistSection(type, list, containerId) {
+            const container = document.getElementById(containerId);
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center text-xs text-gray-400 font-bold py-3 border-2 border-dashed border-gray-200 rounded-2xl">上のフォームから曲を追加してね！</div>`;
+                return;
+            }
+            let num = 0;
+            container.innerHTML = list.map((item, idx) => {
+                const isBreak = item.startsWith('【');
+                if (!isBreak) num++;
+                const label = isBreak ? "MC/演出" : (type === 'main' ? `M${num}` : `EN${num}`);
+                const bg = isBreak ? "bg-gray-50 border-gray-200" : (type === 'main' ? "bg-red-50/40 border-red-100" : "bg-purple-50/40 border-purple-100");
+                const badgeBg = isBreak ? "bg-gray-200 text-gray-600" : (type === 'main' ? "bg-momoRed text-white" : "bg-momoPurple text-white");
+                return `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl border ${bg}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold shrink-0 ${badgeBg}">${label}</span>
+                            <span class="text-sm font-extrabold text-gray-800 truncate">${escapeHtml(item)}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="moveItem('${type}', ${idx}, -1)" class="w-7 h-7 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 text-xs flex items-center justify-center"><i class="fa-solid fa-arrow-up"></i></button>
+                            <button type="button" onclick="moveItem('${type}', ${idx}, 1)" class="w-7 h-7 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 text-xs flex items-center justify-center"><i class="fa-solid fa-arrow-down"></i></button>
+                            <button type="button" onclick="removeItem('${type}', ${idx})" class="w-7 h-7 rounded-lg bg-white border border-red-200 text-red-500 hover:bg-red-50 text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSetlistLists() {
+            document.getElementById('main-count').textContent = mainList.filter(x => !x.startsWith('【')).length;
+            document.getElementById('encore-count').textContent = encoreList.filter(x => !x.startsWith('【')).length;
+            renderSetlistSection('main', mainList, 'main-list');
+            renderSetlistSection('encore', encoreList, 'encore-list');
+        }
+
+        function buildShareText() {
+            const name = document.getElementById('user-name').value.trim() || "〇〇";
+            const sub = document.getElementById('live-title').value.trim();
+            const venue = document.getElementById('live-venue').value.trim();
+            let text = `【${name}の理想セトリ】\n`;
+            if (sub) text += `♪ ${sub}\n`;
+            if (venue) text += `📍 会場：${venue}\n`;
+            text += `\n00. overture 〜ももいろクローバーZ参上！！〜\n`;
+
+            let m = 0;
+            mainList.forEach(item => {
+                if (item.startsWith('【')) text += `  ${item}\n`;
+                else { m++; text += `${String(m).padStart(2, '0')}. ${item}\n`; }
+            });
+
+            text += `\n--- ENCORE ---\n`;
+            let e = 0;
+            encoreList.forEach(item => {
+                if (item.startsWith('【')) text += `  ${item}\n`;
+                else { e++; text += `EN${e}. ${item}\n`; }
+            });
+
+            text += `\n#ももクロ #理想のセトリ #モノノフ企画まとめ`;
+            return text;
+        }
+
+        function copyShareText() {
+            navigator.clipboard.writeText(buildShareText()).then(() => {
+                const btn = document.getElementById('copy-btn-text');
+                btn.textContent = "✅ コピーしました！SNSに貼ってね";
+                setTimeout(() => btn.textContent = "セトリをコピーしてシェア！", 2000);
+            });
+        }
+
+        function shareToX() {
+            const text = encodeURIComponent(buildShareText());
+            window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // ==========================================
+        // 既存サイトデータ＆過去の全問正解者履歴
+        // ==========================================
+        const SITE_DATA = {
+            site: {
+                badge: "ももいろクローバーZ",
+                title: "モノノフ企画まとめ！",
+                desc: "いろいろな企画をまとめたアプリ風サイト！随時更新していきます！！",
+                footer: "モノノフによるモノノフのための企画まとめサイト"
+            },
+            quiz: {
+                cycleBadge: "毎週問題切り替わり！",
+                badge: "ただいま No.6 開催中！",
+                title: "歌詞クイズ！",
+                desc: "あの名曲のワンフレーズ、正確に覚えてるかな？毎週新しい問題にチャレンジしよう！",
+                deadlineLabel: "回答期限",
+                deadline: "土曜日の23:59まで！",
+                btnText: "No.6 に挑戦する！",
+                url: "https://docs.google.com/forms/d/e/1FAIpQLSe8B1yYno6TZxrTT97ILNUrCcumT0K68_KRTxUCIbTKNgs-mw/viewform?usp=header",
+                autoCloseAt: "2026-12-19T23:59:59+09:00",
+                closedBadge: "No.6は締め切りました！",
+                closedDesc: "歌詞クイズNo.6の回答受付は終了しました！たくさんの挑戦ありがとうございました！",
+                closedDeadlineLabel: "次回開催スケジュール",
+                closedDeadline: "No.7は月曜日スタート!!",
+                closedBtnText: "No.7は月曜日スタート!!",
+                history: [
+                    { round: "No.5", date: "第5回 結果発表", participants: 65, theme: "", winners: ["きーゆ", "すい", "にゅ", "みやこん", "あーりん大好きひよこまめ", "ake", "もりた", "たんたそ", "ともやん", "きーりん", "そのぴん", "ぬま", "元輝", "かっか", "モツ", "ぽめぽめ", "ぽちむら", "れいれい", "だー", "ちょきのふ", "ユウカ", "まなとも", "まあぷる", "kenclo", "517生まれノフ"] },
+                    { round: "No.4", date: "第4回 結果発表", participants: 107, theme: "", winners: ["ともやん", "すい", "きーゆ", "ちょきのふ", "はるばるぱる", "の", "そ", "砂", "Swan🦢💛", "まな", "ちーもも", "みぞっち", "kenclo", "ピラ", "まき", "モノノフファミリー", "k", "たんたそ", "ake", "まなとも", "R", "ゆたろ", "あかり", "ごろう", "堀助", "イマピー", "元輝", "もえぴ", "チョッピン", "おもち。。", "517生まれノフ", "ねぎとろ", "A", "りぃ", "なつん"] },
+                    { round: "No.3", date: "第3回 結果発表", participants: 330, theme: "", winners: ["ともやん", "さえ0514", "山本山本山", "まな", "ゆたろ", "まなとも", "げんき", "ひさ", "ざわ", "ゆら", "無能ちゃん", "ちーもも", "もひ", "はるばるぱる", "ちょきのふ", "だー", "のーちゃ", "ポリンキー安里", "ひーちゃん🔆", "みみ", "リッキー", "A", "もえぴ", "517生まれノフ", "M", "あーりんおしのかいとくん", "ももくま", "あーりんだいすきますかっと", "ぬま", "きーゆ", "ぴ", "イマピー", "ベンゼマ", "ake", "たまい卍", "くろろ", "ナックル", "なぎ(プニノフ)", "こと", "そーた", "Swan🦢💛", "らいらい", "あんだんて", "nakko", "れいれい", "はっしー", "たかやん", "ひみ", "ばな", "ねぎとろ", "こじこじ", "かの", "まー", "たぬちょ", "bird33pryp", "kenclo", "ひ", "当てないで❤️（ショウタ）", "りん", "MAYUTSUBA", "おもち。", "ユウカ", "ひ", "riri", "かじ", "kota", "ほうれん草", "うずらちゃ", "みい", "ももも", "バウムクーヘン", "チョッピン", "みやこん", "もいもいさん", "古代林", "めめ", "トコ", "そーちゃん", "志摩", "ぽっぴー", "匿名子", "閣下", "ぽん太", "えむえ", "たけぼー", "みさちゃあーん", "む", "もんもん", "ともちん", "のん", "R", "ひまわり", "727", "まおりん", "たぴ", "モノノフファミリー", "のふた", "まこでこ"] },
+                    { round: "No.2", date: "第2回 結果発表", participants: 260, theme: "", winners: ["えけ", "えまぷ", "やま", "ともやん", "ガリンペイロ", "よ⭐", "にゃちゃん", "M", "ありりん", "まな", "Swan🦢💛", "はせ", "まる", "517生まれノフ", "みこと(美琴)", "ナックル", "やえ", "にゃん", "ちゃんえみちゃん", "はまあい", "しめじ", "えぬ", "みさちゃあーん", "まこでこ", "ままい", "タマノフ1974", "みやこん", "ざわ", "pixie", "のふた", "ユウカ", "ゆたろ", "まおりん", "えリリん", "こち", "ひろのすけ", "ももちる", "ake", "あやのふ", "だー", "無能ちゃん", "まこっちパパ", "もえぴ", "くろろ", "はるばるぱる", "カズカズ", "ぽーちゃん", "ちーの", "Real Lyricist", "くるくる", "リッキー", "こたろー", "すい", "KAZ", "あや", "ポン酢", "もも34", "ぴろろ", "ひーちゃん🔆", "ぬま", "てんとう虫", "はる@山口", "モノノフファミリー", "ぽーる", "まなとも", "しょうこinワンダーランド", "ピラ", "りーすけ", "ノリ", "レサタク", "ほうれん草", "バウムクーヘン", "タック", "ろー", "るぴ", "ちょきのふ", "パル", "み", "まる", "ワオン", "おさとう", "じゅんたん", "A-rin", "ぴっぴ", "たぬちょ", "もいもいさん", "つっちー", "みぞっち", "ちっつちっつ", "あい", "ささきときよし", "いずん", "えむえ", "だ", "きゆゆゆ", "はむはむ", "そーりゅう", "boxstan", "若大翔", "まこまこあーりん", "なぎ(プニノフ)", "志摩", "みかん", "i o i", "ももか", "もなさん", "さなまる", "パンダ", "kñaa", "もりんこ", "furikopinofu", "わいたに", "な", "ら", "こと", "かにちゃーはん", "やきせん", "もりた", "ちーもも"] },
+                    { round: "No.1", date: "第1回 結果発表", participants: 658, theme: "", winners: ["たいたい", "えっちゃん", "もりんこ", "ユウカ", "めめ", "玉井詩織(ももいろクローバーZ)", "百田夏菜子(ももいろクローバーZ)", "高城れに(ももいろクローバーZ)", "ともやん", "あお", "さつまいも", "まる", "ぷに助", "無能ちゃん", "noa", "いーさん", "もえぴ", "シマ", "あくび", "せり", "ろん", "ぷにここ", "ざわ", "m", "まりな", "カビゴン", "みにおむらいす", "ぽちむら", "ひろ", "あちゃん", "ぱん", "かなこ712", "ndt", "み", "まさとC", "もえ", "しろ", "ユキ", "やま", "て", "かっか", "ゆたろ", "まこーりん", "ぬま", "もき", "さりー", "ゆうもん", "れいれい", "Kchaaan", "めhb", "さ", "匿名", "ぽーる", "すい", "りん", "MSX4", "ごう", "おぷさぽー", "とべないウリ坊", "ももちる", "志摩", "ハム", "ちょきのふ", "よ⭐", "てつや", "ちゃんえみちゃん", "ゆっぴい", "ピラ", "まおりん", "なー", "ermine", "ばりー", "サトル", "そー", "ぐるこん", "みづき", "はちみつ", "あーりん", "のふた", "りさ(デコちゃん)", "しょうこinワンダーランド", "おぷにお", "レサタク", "かいち", "くろろ", "たまちゃん", "あっち", "まー", "さーちゃん", "羽", "あーりん今日もかわいいよ", "もこ", "Y", "きなこぉ", "えリリん", "きらら", "あまり", "かにちゃーはん", "こつ", "アイハート", "イチローせんせい", "もり", "ぎょうざ", "しなこ", "おぐらあん", "まこでこ", "とんぼうし", "にょにょにょーん", "A", "みらい", "しおん", "ゆり", "あだ", "ももたん", "🐣💛", "かっちゃん", "てら", "辻野かなみ(超ときめき♡宣伝部)", "なつ", "きや", "うなぎ", "ちろ", "ささきときよし", "Swan", "やーまん", "M", "まゆ", "りんご主任", "はむはむ", "きらめき", "オレンジノート", "ももたんぽ", "たまのふ", "とらいぇーい", "みい", "めけーも", "み", "ake", "にちょノフ", "怪訝なダイアリー", "ちぇるしー", "なぼ", "22歳サイゼ", "ゆーすげギガンテ", "ひなの", "ひ", "ひろこ", "なす", "さくのふ", "にゅーびー", "あ", "あーくん", "やきせん", "パンダコパンダ", "箱推しのKM", "たんたそ", "ぼ", "ひろき", "きのきの", "ぴろ", "モノノフファミリー", "みほ", "さき", "たかばし", "がきすた", "ちゃむ", "あ", "ぽこぷにいぬりんりん", "通りすがり", "もひ", "カズ", "みき", "おっぺけ", "ショウイチ", "なつん", "yume", "かなやん", "り", "だー", "しめじ", "ちい", "みみみちゃん", "k", "もいもいさん", "たかぎなーりん", "ぴっぴ", "ゆう", "あや", "みそばそ", "なかりょー", "しょうこ", "川さん", "ネコチヤン", "ま", "ひつじ", "◡̈", "いなっち", "りんちゃん", "ぽんず", "かりんとう", "あ", "も", "ゆうゆう", "ぷにみみ", "こねこ", "りんりん推し", "タニッチ", "しろ", "りの", "のーちゃ", "ぴょこ", "まな", "きょ", "あおもも", "ろど", "すっちー", "みぞっち", "おけつ", "ぱんだ", "もつもつ", "hmwr.", "ゆか", "ゆーり", "もえこ", "おがる", "な", "ハンギョ", "まな", "き", "ののち", "チャリアン", "みー", "ねむ", "銀髪のみやっち", "美琴", "かえでん", "もあ", "かげやまあびー", "なら", "みおまる水産", "やっち", "もりこ", "ぬ", "たかはしたかし", "そーま@滋賀ノフ", "堀り助", "あや", "にゃんちゅう", "めち", "じょい", "オカ", "みやこん", "みい", "ちゃばしんの相方", "ゆら", "めいめい", "なななおおお", "にっひん", "もりた", "バウムクーヘン", "電卓こんぶ", "ash", "ネム", "にのきん", "kb", "くるくる", "よっくん", "もちゃ", "ぽちゃお", "ゆーきﾃﾞｺﾉﾌ", "あみちゃん", "せなかカイカイ", "ちゃんちゃ", "夢窓疎石", "佐々木", "わーい！", "もも", "shu", "ゆめ", "も", "ひろのすけ", "かたぽん", "アンソニー", "517生まれノフ", "あんじゅ", "たまぷぅ", "mimirin", "シゲ@イナズマノフ", "あまみず", "えり", "箱推しのみい", "るなちゃん", "やじんがーぜっと", "京次郎", "ピ", "ぶう", "けん", "けらまたこす", "み", "マキマキ", "なすびうまい", "角煮まん", "美琴", "りな。", "ゴゴノコトコ(SOMOSOMO)", "まっちゃん", "ゆう", "しおりたん", "ｱﾁｬﾝ", "そーた", "ぴーちゃん", "o.yoshi", "まっちゃん", "ろあい", "み", "ゆ", "ちっつちっつ", "若大翔", "ちーの", "ちゃんはな"] }
+                ]
+            },
+            exam: {
+                cycleBadge: "毎月開催！",
+                badge: "ただいま 第2回 開催中！",
+                title: "ももクロ検定！",
+                desc: "ももクロの知識を総動員して全問正解（博士ノフ）を目指そう！第2回ももクロ検定、挑戦受付中！",
+                deadlineLabel: "受験期限",
+                deadline: "12/31 23:59締め切り！",
+                btnText: "第2回 ももクロ検定を受験する！",
+                url: "https://docs.google.com/forms/d/e/1FAIpQLSdiA0LtitRkH1S9DpUsgfcYpH1wvYDHfhUvMQpfd5sBmzZGJg/viewform?usp=header",
+                autoOpenAt: "2026-12-17T00:00:00+09:00",
+                upcomingBadge: "12/17 0:00 スタート！",
+                upcomingDesc: "ももクロの知識を総動員して全問正解（博士ノフ）を目指そう！第2回ももクロ検定は 12/17 0:00 スタート！",
+                upcomingDeadlineLabel: "開催スケジュール",
+                upcomingDeadline: "12/17 0:00 〜 12/31 23:59",
+                upcomingBtnText: "12/17 0:00 スタート！",
+                autoCloseAt: "2026-12-31T23:59:59+09:00",
+                closedBadge: "第2回は終了しました！",
+                closedDesc: "第2回ももクロ検定は終了しました！たくさんの受験ありがとうございました！",
+                closedDeadlineLabel: "次回開催スケジュール",
+                closedDeadline: "第3回の開催をお楽しみに！",
+                closedBtnText: "第2回は終了しました！",
+                history: [
+                    { round: "第1回", date: "第1回 結果発表", participants: 1115, theme: "全問正解者（博士ノフ）", winners: ["白鳥飛鳥(しらとりあすか)", "Swan🦢💛", "うさぎちゃん", "あいひろ", "いろいろいろたん", "アンソニー", "KoKo", "ちいは夏菜子ちゃんらぶ", "わいたに", "しゅんしゅん", "こあらのふ", "はるばるぱる", "End", "そま", "えまぷち", "ひさ", "ダチ", "ユウカ", "k", "れいれい", "るるん", "元輝"] }
+                ]
+            },
+            mbti: {
+                url: "https://sites.google.com/view/mononofu-mbtishinndann/full-page-embed",
+                autoOpenAt: "2026-12-18T15:00:00+09:00",
+                upcomingBadge: "12/18 15:00 スタート！",
+                upcomingDesc: "あなたはどのタイプのモノノフ！？「モノノフMBTI診断」は 12/18 15:00 スタート！お楽しみに♪",
+                upcomingBtnText: "12/18 15:00 公開予定♪",
+                openBadge: "新企画スタート！診断受付中",
+                openDesc: "あなたはどのタイプのモノノフ！？今すぐ「モノノフMBTI診断」にチャレンジしてみよう♪",
+                openBtnText: "MBTI診断を始める！"
+            }
+        };
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        function renderPortal() {
+            const now = new Date();
+            const isQuizClosed = SITE_DATA.quiz.autoCloseAt && now > new Date(SITE_DATA.quiz.autoCloseAt);
+            document.getElementById('quiz-number-badge').textContent = isQuizClosed ? SITE_DATA.quiz.closedBadge : SITE_DATA.quiz.badge;
+            document.getElementById('quiz-desc').textContent = isQuizClosed ? SITE_DATA.quiz.closedDesc : SITE_DATA.quiz.desc;
+            document.getElementById('quiz-deadline-label').textContent = isQuizClosed ? SITE_DATA.quiz.closedDeadlineLabel : SITE_DATA.quiz.deadlineLabel;
+            document.getElementById('quiz-deadline').textContent = isQuizClosed ? SITE_DATA.quiz.closedDeadline : SITE_DATA.quiz.deadline;
+            document.getElementById('quiz-btn-text').textContent = isQuizClosed ? SITE_DATA.quiz.closedBtnText : SITE_DATA.quiz.btnText;
+
+            const quizLinkEl = document.getElementById('quiz-link');
+            if (!isQuizClosed && SITE_DATA.quiz.url) {
+                quizLinkEl.href = SITE_DATA.quiz.url;
+                quizLinkEl.target = "_blank";
+                quizLinkEl.rel = "noopener noreferrer";
+                quizLinkEl.className = "w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-momoRed to-momoPink text-white font-extrabold text-lg shadow-lg flex items-center justify-center gap-3 transition active:scale-95";
+            } else {
+                quizLinkEl.href = "javascript:void(0)";
+                quizLinkEl.removeAttribute("target");
+                quizLinkEl.className = "w-full py-4 px-5 rounded-2xl bg-gray-500 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 cursor-default";
+            }
+
+            const isExamUpcoming = SITE_DATA.exam.autoOpenAt && now < new Date(SITE_DATA.exam.autoOpenAt);
+            const isExamClosed = SITE_DATA.exam.autoCloseAt && now > new Date(SITE_DATA.exam.autoCloseAt);
+            document.getElementById('exam-round-badge').textContent = isExamUpcoming ? SITE_DATA.exam.upcomingBadge : (isExamClosed ? SITE_DATA.exam.closedBadge : SITE_DATA.exam.badge);
+            document.getElementById('exam-desc').textContent = isExamUpcoming ? SITE_DATA.exam.upcomingDesc : (isExamClosed ? SITE_DATA.exam.closedDesc : SITE_DATA.exam.desc);
+            document.getElementById('exam-deadline-label').textContent = isExamUpcoming ? SITE_DATA.exam.upcomingDeadlineLabel : (isExamClosed ? SITE_DATA.exam.closedDeadlineLabel : SITE_DATA.exam.deadlineLabel);
+            document.getElementById('exam-deadline').textContent = isExamUpcoming ? SITE_DATA.exam.upcomingDeadline : (isExamClosed ? SITE_DATA.exam.closedDeadline : SITE_DATA.exam.deadline);
+
+            const examLinkEl = document.getElementById('exam-link');
+            if (!isExamUpcoming && !isExamClosed && SITE_DATA.exam.url) {
+                examLinkEl.href = SITE_DATA.exam.url;
+                examLinkEl.target = "_blank";
+                examLinkEl.rel = "noopener noreferrer";
+                examLinkEl.className = "w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-momoYellow to-amber-400 text-gray-900 font-extrabold text-base sm:text-lg shadow-lg flex items-center justify-center gap-2 transition active:scale-95";
+                examLinkEl.innerHTML = `<span>${escapeHtml(SITE_DATA.exam.btnText)}</span><i class="fa-solid fa-arrow-up-right-from-square text-base"></i>`;
+            } else {
+                examLinkEl.href = "javascript:void(0)";
+                examLinkEl.removeAttribute("target");
+                examLinkEl.className = "w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-500 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 cursor-default";
+                examLinkEl.innerHTML = `<span>${escapeHtml(isExamUpcoming ? SITE_DATA.exam.upcomingBtnText : SITE_DATA.exam.closedBtnText)}</span>`;
+            }
+
+            const isMbtiOpen = SITE_DATA.mbti.autoOpenAt && now >= new Date(SITE_DATA.mbti.autoOpenAt);
+            const mbtiBadgeEl = document.getElementById('mbti-badge');
+            const mbtiDescEl = document.getElementById('mbti-desc');
+            const mbtiLinkEl = document.getElementById('mbti-link');
+            if (isMbtiOpen && SITE_DATA.mbti.url) {
+                mbtiBadgeEl.innerHTML = `<i class="fa-solid fa-sparkles text-momoYellow"></i><span>${escapeHtml(SITE_DATA.mbti.openBadge)}</span>`;
+                mbtiDescEl.textContent = SITE_DATA.mbti.openDesc;
+                mbtiLinkEl.href = SITE_DATA.mbti.url;
+                mbtiLinkEl.target = "_blank";
+                mbtiLinkEl.rel = "noopener noreferrer";
+                mbtiLinkEl.className = "w-full md:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-gradient-to-r from-momoPurple to-momoPink text-white font-extrabold text-base sm:text-lg shadow-lg transition active:scale-95";
+                mbtiLinkEl.innerHTML = `<span>${escapeHtml(SITE_DATA.mbti.openBtnText)}</span><i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>`;
+            } else {
+                mbtiBadgeEl.innerHTML = `<i class="fa-solid fa-sparkles text-momoYellow"></i><span>${escapeHtml(SITE_DATA.mbti.upcomingBadge)}</span>`;
+                mbtiDescEl.textContent = SITE_DATA.mbti.upcomingDesc;
+                mbtiLinkEl.href = "javascript:void(0)";
+                mbtiLinkEl.removeAttribute("target");
+                mbtiLinkEl.className = "w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-momoPurple border-2 border-purple-200 font-extrabold text-sm sm:text-base shadow-sm cursor-default";
+                mbtiLinkEl.innerHTML = `<i class="fa-regular fa-clock"></i><span>${escapeHtml(SITE_DATA.mbti.upcomingBtnText)}</span>`;
+            }
+
+            switchInlineHistoryTab('quiz');
+        }
+
+        const winnerTagColors = [
+            "bg-red-50 text-momoRed border-red-200",
+            "bg-yellow-50 text-amber-800 border-yellow-300",
+            "bg-pink-50 text-momoPink border-pink-200",
+            "bg-purple-50 text-momoPurple border-purple-200"
+        ];
+
+        function createHistoryCardsHtml(type) {
+            const target = type === 'exam' ? SITE_DATA.exam : SITE_DATA.quiz;
+            const list = target && Array.isArray(target.history) ? target.history : [];
+            const borderClass = type === 'exam' ? 'border-momoYellow/80 bg-yellow-50/40' : 'border-momoRed/50 bg-red-50/40';
+            const badgeClass = type === 'exam' ? 'bg-momoPurple text-white' : 'bg-momoRed text-white';
+
+            return list.map(entry => {
+                const winnersHtml = entry.winners.map((name, idx) => {
+                    const color = winnerTagColors[idx % winnerTagColors.length];
+                    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold border ${color}"><i class="fa-solid fa-crown text-[10px] text-amber-500"></i> ${escapeHtml(name)}</span>`;
+                }).join('');
+                const participantsBadge = typeof entry.participants === 'number'
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white text-gray-700 border border-gray-200"><i class="fa-solid fa-users text-momoPink"></i> 参加者 ${entry.participants}人</span>` : '';
+
+                return `
+                    <div class="rounded-2xl p-4 border-2 ${borderClass} shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-3 py-0.5 rounded-full text-xs font-extrabold ${badgeClass}">${escapeHtml(entry.round)}</span>
+                                    ${participantsBadge}
+                                </div>
+                                <span class="text-xs font-bold text-gray-500">${escapeHtml(entry.date || '')}</span>
+                            </div>
+                            ${entry.theme ? `<p class="text-xs font-bold text-gray-700 mb-3">${escapeHtml(entry.theme)}</p>` : ''}
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-extrabold text-gray-500 mb-1.5 flex items-center gap-1"><i class="fa-solid fa-award text-amber-500"></i> 全問正解者（${entry.winners.length}名）</div>
+                            <div class="flex flex-wrap gap-1.5 max-h-64 overflow-y-auto pr-1">${winnersHtml}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function switchInlineHistoryTab(type) {
+            const quizTab = document.getElementById('inline-tab-quiz');
+            const examTab = document.getElementById('inline-tab-exam');
+            if (type === 'quiz') {
+                quizTab.className = "px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-momoRed text-white shadow-sm transition";
+                examTab.className = "px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-gray-600 hover:text-gray-900 transition";
+            } else {
+                examTab.className = "px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-momoPurple text-white shadow-sm transition";
+                quizTab.className = "px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-gray-600 hover:text-gray-900 transition";
+            }
+            document.getElementById('inline-history-list').innerHTML = createHistoryCardsHtml(type);
+        }
+
+        function openHistoryModal(type) {
+            renderHistoryModalContent(type);
+            document.getElementById('history-modal').classList.remove('hidden');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('history-modal').classList.add('hidden');
+        }
+
+        function renderHistoryModalContent(type) {
+            const header = document.getElementById('history-modal-header');
+            const title = document.getElementById('history-modal-title');
+            const tabQuiz = document.getElementById('modal-tab-quiz');
+            const tabExam = document.getElementById('modal-tab-exam');
+            if (type === 'quiz') {
+                header.className = "px-6 py-4 bg-gradient-to-r from-momoRed to-momoPink text-white flex justify-between items-center";
+                title.innerHTML = `<i class="fa-solid fa-trophy text-momoYellow"></i> 歌詞クイズ・過去の全問正解者履歴`;
+                tabQuiz.className = "flex-1 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-momoRed text-white shadow-sm transition";
+                tabExam.className = "flex-1 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-gray-600 border border-gray-200 hover:bg-gray-100 transition";
+            } else {
+                header.className = "px-6 py-4 bg-gradient-to-r from-momoYellow via-amber-400 to-momoPurple text-gray-900 flex justify-between items-center";
+                title.innerHTML = `<i class="fa-solid fa-crown text-momoPurple"></i> ももクロ検定・過去の全問正解者履歴`;
+                tabExam.className = "flex-1 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-momoPurple text-white shadow-sm transition";
+                tabQuiz.className = "flex-1 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-gray-600 border border-gray-200 hover:bg-gray-100 transition";
+            }
+            document.getElementById('history-modal-body').innerHTML = `<div class="grid grid-cols-1 gap-4">${createHistoryCardsHtml(type)}</div>`;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPortal();
+            renderOmikujiHistory();
+            initSetlist();
+            setInterval(renderPortal, 10000);
+        });
+    </script>
+</body>
+</html>
