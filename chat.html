@@ -36,8 +36,14 @@
 
   <!-- ========== 1. ニックネーム＆アイコン設定モーダル ========== -->
   <div id="profile-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-2 border-pink-100">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-2 border-pink-100 relative">
       <div class="momoclo-bar h-2 w-full"></div>
+      <!-- ✕（閉じる／ホームへ戻る）ボタン -->
+      <button type="button" onclick="closeProfileModal()" aria-label="閉じる"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-extrabold flex items-center justify-center shadow-sm transition">
+        ✕
+      </button>
+
       <div class="p-6 text-center">
         <div class="inline-flex items-center gap-1.5 bg-pink-50 text-pink-600 px-3 py-1 rounded-full text-xs font-extrabold mb-2">
           🍀 誰でも参加OK！
@@ -47,7 +53,7 @@
 
         <!-- プレビューアイコン -->
         <div class="flex flex-col items-center mb-4">
-          <div id="preview-avatar" class="w-20 h-20 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 border-4 border-white shadow-md flex items-center justify-center text-4xl overflow-hidden">
+          <div id="preview-avatar" class="w-20 h-20 rounded-full bg-emerald-100 border-4 border-white shadow-md flex items-center justify-center text-4xl overflow-hidden">
             🍀
           </div>
           <label class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-pink-600 hover:text-pink-700 cursor-pointer bg-pink-50 px-3 py-1.5 rounded-full transition">
@@ -111,11 +117,17 @@
         </div>
       </div>
 
-      <!-- 自分のプロフィールボタン（タップで変更可能） -->
-      <button type="button" onclick="openProfileModal()" class="flex items-center gap-1.5 bg-pink-50 hover:bg-pink-100 border border-pink-200 rounded-full pl-1 pr-3 py-1 transition shrink-0">
-        <span id="header-avatar" class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-base overflow-hidden shadow-sm">🍀</span>
-        <span id="header-nickname" class="text-xs font-extrabold text-pink-700 max-w-[90px] truncate">ゲスト</span>
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 自分のプロフィールボタン（タップで変更可能） -->
+        <button type="button" onclick="openProfileModal()" class="flex items-center gap-1.5 bg-pink-50 hover:bg-pink-100 border border-pink-200 rounded-full pl-1 pr-2.5 py-1 transition">
+          <span id="header-avatar" class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-base overflow-hidden shadow-sm">🍀</span>
+          <span id="header-nickname" class="text-xs font-extrabold text-pink-700 max-w-[75px] truncate">ゲスト</span>
+        </button>
+        <!-- 退出ボタン -->
+        <button type="button" onclick="leaveChat()" class="bg-gray-100 hover:bg-red-50 hover:text-red-600 border border-gray-200 text-gray-600 text-[11px] font-bold px-2.5 py-1.5 rounded-full transition whitespace-nowrap">
+          退出
+        </button>
+      </div>
     </div>
   </header>
 
@@ -136,7 +148,7 @@
         <button type="button" onclick="sendQuickStamp('ありがとう🍀')" class="shrink-0 text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full border border-emerald-200 transition">ありがとう🍀</button>
       </div>
 
-      <!-- メッセージ送信フォーム -->
+      <!-- リプライプレビューバー -->
       <div id="reply-preview-bar" class="hidden items-center justify-between gap-2 bg-pink-50 border-l-4 border-pink-500 rounded-xl px-3 py-1.5 text-xs">
         <div class="min-w-0">
           <div id="reply-preview-name" class="font-extrabold text-pink-600 truncate"></div>
@@ -144,6 +156,8 @@
         </div>
         <button type="button" onclick="cancelReply()" class="w-6 h-6 rounded-full bg-white text-gray-500 hover:text-gray-800 flex items-center justify-center shrink-0 shadow-sm">✕</button>
       </div>
+
+      <!-- メッセージ送信フォーム -->
       <form onsubmit="sendMessage(event)" class="flex items-end gap-2">
         <input id="message-input" type="text" maxlength="200" placeholder="メッセージを入力..." autocomplete="off"
           class="flex-1 bg-gray-100 focus:bg-white border-2 border-transparent focus:border-pink-400 focus:outline-none rounded-2xl px-4 py-2.5 text-sm font-medium text-gray-800 transition">
@@ -175,6 +189,8 @@
       console.error("Firebase初期化エラー:", e);
     }
 
+    const STORAGE_KEY_PROFILE = 'mononofu_chat_profile_v1';
+
     // 自分のセッションID（ブラウザごとに固定）
     const MY_CLIENT_ID = (() => {
       let id = localStorage.getItem('mononofu_chat_client_id');
@@ -200,7 +216,7 @@
     };
 
     let messages = [];
-    let replyTarget = null; // { id, nickname, text }
+    let replyTarget = null;
     let heartbeatTimer = null;
 
     function getNowTime() {
@@ -215,6 +231,41 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    function applyHeaderProfile() {
+      document.getElementById('header-nickname').textContent = currentUser.nickname || 'ゲスト';
+      const headerAvatar = document.getElementById('header-avatar');
+      if (currentUser.avatarType === 'image' && currentUser.avatarValue) {
+        headerAvatar.className = 'w-7 h-7 rounded-full overflow-hidden shadow-sm bg-white';
+        headerAvatar.innerHTML = `<img src="${currentUser.avatarValue}" alt="avatar" class="w-full h-full object-cover">`;
+      } else {
+        headerAvatar.className = `w-7 h-7 rounded-full ${currentUser.avatarBg || 'bg-emerald-100'} flex items-center justify-center text-base shadow-sm`;
+        headerAvatar.innerHTML = currentUser.avatarValue || '🍀';
+      }
+    }
+
+    function loadSavedProfile() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_PROFILE);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.nickname) {
+            currentUser = parsed;
+            selectedDraft = {
+              avatarType: parsed.avatarType || 'emoji',
+              avatarValue: parsed.avatarValue || '🍀',
+              avatarBg: parsed.avatarBg || 'bg-emerald-100'
+            };
+            applyHeaderProfile();
+            // 既に登録済みならプロフィール画面をスキップしてすぐ入室！
+            document.getElementById('profile-modal').classList.add('hidden');
+            document.getElementById('profile-modal').classList.remove('flex');
+          }
+        }
+      } catch (e) {
+        console.error('プロフィール読込エラー:', e);
+      }
     }
 
     function renderAvatarHtml(user, sizeClass = 'w-9 h-9 text-lg') {
@@ -244,7 +295,6 @@
         return;
       }
 
-      // 1. チャットメッセージのリアルタイム購読（最新100件）
       db.collection('chat_messages')
         .orderBy('createdAt', 'asc')
         .limitToLast(100)
@@ -265,7 +315,6 @@
           if (statusEl) statusEl.textContent = 'オフライン';
         });
 
-      // 2. 参加人数のリアルタイム購読（直近2分以内にアクティブな端末数）
       updatePresence();
       if (heartbeatTimer) clearInterval(heartbeatTimer);
       heartbeatTimer = setInterval(updatePresence, 30000);
@@ -286,6 +335,26 @@
       window.addEventListener('beforeunload', () => {
         db.collection('chat_presence').doc(MY_CLIENT_ID).delete().catch(() => {});
       });
+    }
+
+    // 退出ボタン処理
+    function leaveChat() {
+      if (!confirm('チャットから退出してホームに戻りますか？')) return;
+      if (db) {
+        if (currentUser.nickname) {
+          db.collection('chat_messages').add({
+            isSystem: true,
+            text: `${currentUser.nickname} さんが退出しました`,
+            createdAt: Date.now(),
+            time: getNowTime(),
+            clientId: MY_CLIENT_ID
+          }).catch(() => {});
+        }
+        db.collection('chat_presence').doc(MY_CLIENT_ID).delete().catch(() => {});
+      }
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 250);
     }
 
     // リプライ（返信）関連
@@ -312,7 +381,6 @@
       bar.classList.remove('flex');
     }
 
-    // 絵文字アイコン選択
     function selectEmoji(emoji, bgClass) {
       selectedDraft = {
         avatarType: 'emoji',
@@ -334,7 +402,6 @@
       });
     }
 
-    // 画像アイコンアップロード（Firestore保存のため軽量化）
     function handleAvatarUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -374,8 +441,25 @@
 
     function openProfileModal() {
       document.getElementById('nickname-input').value = currentUser.nickname;
+      const preview = document.getElementById('preview-avatar');
+      if (selectedDraft.avatarType === 'image' && selectedDraft.avatarValue) {
+        preview.className = 'w-20 h-20 rounded-full bg-white border-4 border-pink-400 shadow-md flex items-center justify-center overflow-hidden';
+        preview.innerHTML = `<img src="${selectedDraft.avatarValue}" alt="プレビュー" class="w-full h-full object-cover">`;
+      } else {
+        preview.className = `w-20 h-20 rounded-full ${selectedDraft.avatarBg || 'bg-emerald-100'} border-4 border-white shadow-md flex items-center justify-center text-4xl overflow-hidden`;
+        preview.innerHTML = selectedDraft.avatarValue || '🍀';
+      }
       document.getElementById('profile-modal').classList.remove('hidden');
       document.getElementById('profile-modal').classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      if (currentUser.nickname) {
+        document.getElementById('profile-modal').classList.add('hidden');
+        document.getElementById('profile-modal').classList.remove('flex');
+      } else {
+        window.location.href = 'index.html';
+      }
     }
 
     function saveProfile(event) {
@@ -389,15 +473,8 @@
         ...selectedDraft
       };
 
-      document.getElementById('header-nickname').textContent = currentUser.nickname;
-      const headerAvatar = document.getElementById('header-avatar');
-      if (currentUser.avatarType === 'image') {
-        headerAvatar.className = 'w-7 h-7 rounded-full overflow-hidden shadow-sm bg-white';
-        headerAvatar.innerHTML = `<img src="${currentUser.avatarValue}" alt="avatar" class="w-full h-full object-cover">`;
-      } else {
-        headerAvatar.className = `w-7 h-7 rounded-full ${currentUser.avatarBg} flex items-center justify-center text-base shadow-sm`;
-        headerAvatar.innerHTML = currentUser.avatarValue;
-      }
+      localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(currentUser));
+      applyHeaderProfile();
 
       document.getElementById('profile-modal').classList.add('hidden');
       document.getElementById('profile-modal').classList.remove('flex');
@@ -530,6 +607,7 @@
     }
 
     // 初期起動
+    loadSavedProfile();
     renderMessages();
     startRealtimeListeners();
   </script>
