@@ -37,6 +37,22 @@
     .pb-safe {
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
+    /* スマホでも2択バトルを強制的に横並び（2列）にする */
+    #battle-arena {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 0.625rem;
+    }
+    @media (min-width: 640px) {
+      #battle-arena {
+        gap: 1rem;
+      }
+    }
+    /* 上部タブの文字が縦に折り返されるのを防ぐ */
+    .tab-btn {
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
   </style>
 </head>
 <body class="text-gray-800 pb-24">
@@ -191,15 +207,15 @@
         <i class="fa-solid fa-music text-base"></i>
         <span class="text-[9px]">曲選挙</span>
       </a>
-      <a href="index.html" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
+      <a href="index.html?tab=quiz" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
         <i class="fa-solid fa-microphone-lines text-base"></i>
         <span class="text-[9px]">クイズ</span>
       </a>
-      <a href="index.html" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
+      <a href="index.html?tab=omikuji" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
         <i class="fa-solid fa-wand-sparkles text-base"></i>
         <span class="text-[9px]">おみくじ</span>
       </a>
-      <a href="index.html" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
+      <a href="index.html?tab=setlist" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
         <i class="fa-solid fa-list-ol text-base"></i>
         <span class="text-[9px]">セトリ</span>
       </a>
@@ -393,14 +409,14 @@
       arena.innerHTML = currentPair.map((mv, i) => {
         const opp = currentPair[1 - i];
         return `
-          <div onclick="voteBattle('${mv.id}', '${opp.id}')" class="battle-card cursor-pointer bg-gradient-to-b from-white to-pink-50/40 border-2 border-gray-200 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 shadow-sm transition flex flex-col justify-between">
-            <div>
-              ${getThumbHtml(mv, "h-28 sm:h-44")}
+          <div onclick="voteBattle('${mv.id}', '${opp.id}')" class="battle-card min-w-0 cursor-pointer bg-gradient-to-b from-white to-pink-50/40 border-2 border-gray-200 rounded-xl sm:rounded-2xl p-2 sm:p-4 shadow-sm transition flex flex-col justify-between">
+            <div class="min-w-0">
+              ${getThumbHtml(mv, "h-24 sm:h-44")}
               <div class="flex flex-wrap gap-1 justify-center mb-1.5 sm:mb-2">
                 <span class="text-[10px] sm:text-xs font-bold bg-yellow-100 text-yellow-800 px-1.5 sm:px-2 py-0.5 rounded-full">${mv.year}年</span>
                 ${mv.tags.slice(0, 1).map(t => `<span class="text-[10px] sm:text-xs bg-purple-100 text-purple-700 px-1.5 sm:px-2 py-0.5 rounded-full">#${t}</span>`).join("")}
               </div>
-              <h3 class="text-xs sm:text-lg font-extrabold text-gray-800 mb-1 leading-snug line-clamp-2">${mv.title}</h3>
+              <h3 class="text-xs sm:text-lg font-extrabold text-gray-800 mb-1 leading-snug line-clamp-2 break-words">${mv.title}</h3>
               <p class="hidden sm:block text-xs text-gray-600 line-clamp-2 mb-3">${mv.desc}</p>
             </div>
             <div class="mt-2 flex flex-col sm:flex-row items-center justify-between gap-1 pt-2 border-t border-gray-100">
