@@ -1,9 +1,31 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ももクロ 好きな曲総選挙＆図鑑（全182曲・4色統一版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-<!-- ... existing code ... -->
+    @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap');
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background: linear-gradient(135deg, #fff1f5 0%, #fef9c3 50%, #f3e8ff 100%);
+      min-height: 100vh;
+    }
+    .momoclo-gradient {
+      background: linear-gradient(135deg, #ff2b7d 0%, #ff0026 33%, #ffd400 66%, #8e2de2 100%);
+    }
+    .momoclo-bar {
+      background: linear-gradient(90deg, #ff2b7d 0%, #ff0026 33%, #ffd400 66%, #8e2de2 100%);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.15);
+    }
     .battle-card:hover {
       transform: scale(1.02);
       border-color: #ff2b7d;
@@ -90,10 +112,79 @@
           </button>
         </div>
       </div>
-<!-- ... existing code ... -->
+
+      <!-- 直近の投票ログ -->
+      <div class="bg-white/90 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+        <h3 class="text-xs sm:text-sm font-bold text-gray-600 mb-2">🕒 あなたの直近の投票ログ</h3>
+        <ul id="vote-log" class="text-[11px] sm:text-xs text-gray-600 space-y-1 max-h-36 overflow-y-auto">
+          <li class="text-gray-400">まだ投票がありません。上の2択から選んでみましょう！</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== 2. ランキング画面（個人TOP10 ＋ 総合） ========== -->
+    <section id="view-ranking" class="hidden space-y-6">
+
+      <!-- 個人ランキング（あなたが選んだTOP10） -->
+      <div class="bg-white rounded-2xl p-5 shadow-md border-2 border-pink-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-pink-600">💖 あなたの個人ランキング（TOP 10）</h2>
+            <p class="text-xs text-gray-500">あなたが2択バトルで勝たせた曲・推し票を入れた曲だけの専用ランキングです</p>
+          </div>
+          <span class="text-xs font-bold bg-pink-50 text-pink-700 px-3 py-1 rounded-full" id="my-total-votes">総投票数: 0</span>
+        </div>
+        <div id="personal-ranking" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- JSで生成 -->
+        </div>
+      </div>
+
+      <!-- 総合ランキング（全曲） -->
+      <div class="space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-gray-800">🏆 総合ランキング（全曲）</h2>
+            <p class="text-xs text-gray-500">レート順・勝率・勝敗数が随時蓄積されます</p>
+          </div>
+          <input id="rank-search" oninput="renderRanking()" type="text" placeholder="曲名で絞り込み..." class="text-sm border rounded-full px-4 py-1.5 bg-gray-50 w-full sm:w-64">
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-gray-50 border-b text-xs text-gray-500">
+                  <th class="py-3 px-4 w-16 text-center">順位</th>
+                  <th class="py-3 px-4">曲名</th>
+                  <th class="py-3 px-4 text-center">レート</th>
+                  <th class="py-3 px-4 text-center">勝率 (勝-敗)</th>
+                  <th class="py-3 px-4 text-center">操作</th>
+                </tr>
+              </thead>
+              <tbody id="ranking-body" class="divide-y divide-gray-100 text-sm">
+                <!-- JSで生成 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 3. 楽曲図鑑画面 ========== -->
+    <section id="view-archive" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold text-gray-800">📖 ももクロ楽曲図鑑</h2>
+        <input id="archive-search" oninput="renderArchive()" type="text" placeholder="曲名・メモで検索..." class="border rounded-full px-4 py-1.5 text-sm w-full sm:w-64 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-pink-400">
+      </div>
+
+      <div id="archive-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- JSでカード生成 -->
+      </div>
+    </section>
+
   </main>
 
-  <!-- ★追加：アプリ風 固定ボトムナビゲーションバー（index.html / mv.htmlと共通） -->
+  <!-- アプリ風 固定ボトムナビゲーションバー（index.html / mv.htmlと共通） -->
   <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-pink-100 shadow-[0_-4px_20px_rgba(255,102,178,0.12)] z-50 pb-safe" style="position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; z-index: 9999 !important; display: block !important;">
     <div class="max-w-xl mx-auto grid grid-cols-6 h-16">
       <a href="index.html" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
@@ -124,7 +215,208 @@
   </nav>
 
   <!-- ========== 詳細・コメントモーダル ========== -->
-<!-- ... existing code ... -->
+  <div id="detail-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
+      <button onclick="closeModal('detail-modal')" class="absolute top-4 right-4 bg-gray-100 hover:bg-gray-200 w-8 h-8 rounded-full font-bold text-gray-600">✕</button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- ========== 新規楽曲追加モーダル ========== -->
+  <div id="add-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
+      <button onclick="closeModal('add-modal')" class="absolute top-4 right-4 bg-gray-100 hover:bg-gray-200 w-8 h-8 rounded-full font-bold text-gray-600">✕</button>
+      <h2 class="text-lg font-extrabold text-gray-800 mb-4">＋ 新しい曲を図鑑＆総選挙に追加</h2>
+      <form onsubmit="addNewSong(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold mb-1">曲名 *</label>
+          <input id="new-title" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="例：新曲タイトル">
+        </div>
+        <div>
+          <label class="block font-bold mb-1">YouTube URL（任意）</label>
+          <input id="new-url" type="url" class="w-full border rounded-lg px-3 py-2" placeholder="https://www.youtube.com/watch?v=...">
+        </div>
+        <div>
+          <label class="block font-bold mb-1">推しポイント・メモ（任意）</label>
+          <textarea id="new-desc" rows="2" class="w-full border rounded-lg px-3 py-2" placeholder="好きな理由やライブの思い出など..."></textarea>
+        </div>
+        <button type="submit" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-2.5 rounded-full shadow">
+          登録して総選挙に参加させる！
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // 公式MV等のYouTube ID（再生ボタンのリンク先として使用・サムネ表示には使いません）
+    const KNOWN_YT_IDS = {
+      "ももいろパンチ": "L5w6Q7TeLSE",
+      "未来へススメ!": "yOX0u6ns3Zs",
+      "行くぜっ！怪盗少女": "u7z9M0vFPbI",
+      "ピンキージョーンズ": "qVn3_qeIrBA",
+      "ミライボウル": "KUoy582ePlQ",
+      "Chai Maxx": "kI429sOiQ3w",
+      "Z伝説 ～終わりなき革命～": "oCRlKdMnPLI",
+      "D'の純情": "UVKHgXoqyuc",
+      "労働讃歌": "GDhFNdmVR5U",
+      "サンタさん": "LwMuHy8t_Vk",
+      "猛烈宇宙交響曲・第七楽章「無限の愛」": "TIokp4MonxE",
+      "Z女戦争": "-72Lje6nwg0",
+      "PUSH": "5degcfbioz4",
+      "サラバ、愛しき悲しみたちよ": "OWSbfCPkTBk",
+      "Neo STARGATE": "tiX22vnR-SU",
+      "BIRTH Ø BIRTH": "TddL31RBOZo",
+      "GOUNN": "XlbrTlhX_Ww",
+      "泣いてもいいんだよ": "TC1Q7DuNKfw",
+      "MOON PRIDE": "c0Va228UhRs",
+      "夢の浮世に咲いてみな": "ivJZljEostE",
+      "青春賦": "Ns05Cyj2v2s",
+      "『Z』の誓い": "xYYhAryLnHY",
+      "WE ARE BORN": "XCoV61JBYwM",
+      "DECORATION": "thvKefEov3w",
+      "マホロバケーション": "JPKX9gsZhi8",
+      "白金の夜明け": "oIMNVlde4nw",
+      "ザ・ゴールデン・ヒストリー": "5u7M6ffcRDI",
+      "境界のペンデュラム": "BD1BkOEhie0",
+      "BLAST！": "OlJ2IBf_Im8",
+      "笑―笑～シャオイーシャオ～": "CbJx788qTao",
+      "クローバーとダイヤモンド": "ESGu10M49Zo",
+      "Re:Story": "iALETAS0Xo0",
+      "あんた飛ばしすぎ！！": "_WJ072_N12Y",
+      "天国のでたらめ": "CNdX3QXBivM",
+      "GODSPEED": "yle6mFfUpow",
+      "Sweet Wanderer": "xhFREReRl6c",
+      "おどるポンポコリン": "ovrRdVce9Mc",
+      "The Diamond Four": "f-mKBpNsuCU",
+      "stay gold": "avC2wqz2T4g",
+      "PLAY!": "40zYdYskPf4",
+      "月色Chainon": "i9azzcQGAAg",
+      "BUTTOBI!": "LLrzBXj4XL4",
+      "モノクロデッサン": "zeyTKRWbPFI",
+      "ニッポン笑顔百景": "3mOky2qe6gw",
+      "HAND": "rXzxjn-sN9M",
+      "MYSTERION": "f4tBFtkUhzY",
+      "ショービズ": "d70uJq2uZK4",
+      "なんとなく最低な日々": "bUDFwiqOr8A",
+      "走れ！": "tCD81ACqUYk",
+      "MEKIMEKI": "6gGu4k-x9oM",
+      "Majoram Therapie": "NbyFj150P1E",
+      "一味同心": "Yd2zS38aQ6E",
+      "いちごいちえ": "zwxiardGVP4",
+      "MONONOFU NIPPON feat. 布袋寅泰": "JEAG5CULYtw",
+      "ヒカリミチ": "cg0T5v1VGd0",
+      "誓い未来": "3r_F4Eo325Q",
+      "Heroes": "C97wWVZjWo0",
+      "レナセールセレナーデ": "_qxHz8vH5KM",
+      "やわく恋して～ずっと僕らでいられますように～": "V7T_1riesto",
+      "Event Horizon": "XN4RSUj15TE",
+      "ムネモシュネ": "yrdS158FgbU"
+    };
+
+    // 全182曲リスト
+    const RAW_SONG_TITLES = [
+      "愛を継ぐもの", "Acceleration", "あの空へ向かって", "天手力男", "あんた飛ばしすぎ！！",
+      "行くぜっ！怪盗少女", "いちごいちえ", "一味同心", "いつか君が", "何時だって挑戦者",
+      "idola", "Event Horizon", "イマジネーション", "WE ARE BORN", "Wee-Tee-Wee-Tee",
+      "Z女戦争", "おどるポンポコリン", "overture～ももいろクローバーZ参上！！～", "オレンジノート", "On Your Mark",
+      "会心の一劇", "可視光線", "仮想ディストピア", "勝手に君に", "華麗なる復讐",
+      "Guns N' Diamond", "カントリーローズ -時の旅人 –", "気分はSuper Girl", "希望の向こうへ", "キミとセカイ",
+      "キミノアト", "きみゆき", "境界のペンデュラム", "黒い週末", "クローバーとダイヤモンド",
+      "月虹", "ゲッダーン!", "GET Z, GO!!!!", "GOUNN", "ココ☆ナツ",
+      "Cosmic Commotion", "GODSPEED", "孤独の中で鳴るBeatっ！", "コノウタ", "個のA、始まりのZ -prologue-",
+      "KONOYUBI TOMALe", "今宵、ライブの下で", "ゴリラパンチ", "CONTRADICTION", "最強パレパレード",
+      "ザ・ゴールデン・ヒストリー", "The Show", "The Diamond Four", "Survival of the Fittest -interlude-", "サボテンとリボン",
+      "SAMURAI SON", "サラバ、愛しき悲しみたちよ", "サンタさん", "SECRET LOVE STORY", "笑―笑～シャオイーシャオ～",
+      "上球物語 -Carpe diem-", "ショービズ", "白い風", "JUMP!!!!!", "Sweet Wanderer",
+      "スターダストセレナーデ", "stay gold", "青春賦", "SECOND ROUTE", "Z伝説 ～終わりなき革命～",
+      "Z伝説～ファンファーレは止まらない～", "『Z』の誓い", "背番号", "全力少女", "宙飛ぶ! お座敷列車",
+      "空のカーテン", "タキシード・ミラージュ", "魂のたべもの", "ダンシングタンク♡", "誓い未来",
+      "Chai Maxx ZERO", "Chai Maxx", "CHA-LA HEAD-CHA-LA", "チントンシャン！", "追憶のファンファーレ",
+      "月色Chainon", "月と銀紙飛行船", "ツヨクツヨク", "DNA狂想曲", "D'の純情",
+      "手紙", "DECORATION", "デモンストレーション", "天国のでたらめ", "天国の名前",
+      "桃源郷", "堂々平和宣言", "トリック・オア・ドリーム", "泣いちゃいそう冬", "泣いてもいいんだよ",
+      "Nightmare Before Catharsis", "なんとなく最低な日々", "ニッポン笑顔百景", "ニュームーンに恋して", "Neo STARGATE",
+      "伸ルカ反ルカ", "BIONIC CHERRY", "灰とダイヤモンド", "バイバイでさようなら", "パカッポでGO！",
+      "鋼の意志", "走れ！", "BIRTH Ø BIRTH", "白金の夜明け", "HAPPY Re:BIRTHDAY",
+      "Hanabi", "HAND", "Burn your Beat", "ヒカリミチ", "一粒の笑顔で···",
+      "HERO", "Heroes", "Believe", "ピンキージョーンズ", "桃色空",
+      "５The POWER", "PUSH", "仏桑花", "BUTTOBI!", "BLAST！",
+      "Brand New Day", "武陵桃源なかよし物語", "PLAY!", "Friends Friends Friends", "ヘンな期待しちゃ駄目だよ・・・ ?",
+      "吼えろ", "僕等のセンチュリー", "HOLIDAY", "My Dear Fellow", "Majoram Therapie",
+      "また逢う日まで", "真冬のサンサンサマータイム", "マホロバケーション", "満漢全席", "MYSTERION",
+      "みてみて☆ こっちっち", "未来へススメ!", "ミライボウル", "MILKY WAY", "MOON PRIDE",
+      "ムーンライト伝説", "Moon Revenge", "無我夢中", "ムネモシュネ", "MEKIMEKI",
+      "MORE WE DO!", "猛烈宇宙交響曲・第七楽章「無限の愛」", "もっ黒ニナル果て", "モノクロデッサン", "MONONOFU NIPPON feat. 布袋寅泰",
+      "momo", "ももいろ太鼓どどんが節", "ももいろパンチ", "ももクロの令和ニッポン万歳！", "桃照桃神",
+      "Yum-Yum!", "やわく恋して～ずっと僕らでいられますように～", "行く春来る春", "夢の浮世に咲いてみな", "L.O.V.E",
+      "ラフスタイル", "Re:Story", "リバイバル", "Link Link", "レディ・メイ",
+      "レナセールセレナーデ", "Re:volution", "労働讃歌", "LOST CHILD", "ROCK THE BOAT",
+      "Rock and Roll All Nite", "ロードショー", "ロマンティックこんがらがってる", "words of the mind-brandnew journey-", "ワニとシャンプー"
+    ];
+
+    const STORAGE_KEY_SONGS = "momoclo_song_election_data_v3";
+    const STORAGE_KEY_LOGS = "momoclo_song_election_logs_v3";
+
+    let songs = [];
+    let voteLogs = [];
+    let currentPair = [null, null];
+
+    function init() {
+      const saved = localStorage.getItem(STORAGE_KEY_SONGS);
+      if (saved) {
+        songs = JSON.parse(saved);
+      } else {
+        songs = RAW_SONG_TITLES.map((title, idx) => ({
+          id: "s" + String(idx + 1).padStart(3, "0"),
+          title,
+          ytId: KNOWN_YT_IDS[title] || "",
+          desc: "",
+          rating: 1500,
+          wins: 0,
+          losses: 0,
+          comments: []
+        }));
+        saveData();
+      }
+      const savedLogs = localStorage.getItem(STORAGE_KEY_LOGS);
+      if (savedLogs) voteLogs = JSON.parse(savedLogs);
+
+      updateCounters();
+      renderLogs();
+      nextBattle();
+      renderRanking();
+      renderArchive();
+    }
+
+    function updateCounters() {
+      document.getElementById("total-count").textContent = songs.length;
+      document.getElementById("header-count").textContent = songs.length;
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY_SONGS, JSON.stringify(songs));
+      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(voteLogs));
+      updateCounters();
+    }
+
+    function switchTab(tab) {
+      ["battle", "ranking", "archive"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? "tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-pink-500 text-white shadow"
+          : "tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-gray-100 text-gray-600 hover:bg-gray-200";
+      });
+      if (tab === "ranking") renderRanking();
+      if (tab === "archive") renderArchive();
+    }
+
+    function getYoutubeUrl(song) {
+      return song.ytId
+        ? `https://www.youtube.com/watch?v=${song.ytId}`
+        : `https://www.youtube.com/results?search_query=ももいろクローバーZ+${encodeURIComponent(song.title)}`;
+    }
+
     // すべて4色背景に統一（サムネなし）
     function getFourColorCardHtml(song, heightClass = "h-44") {
       return `
@@ -133,7 +425,16 @@
         </div>
       `;
     }
-<!-- ... existing code ... -->
+
+    function nextBattle() {
+      if (songs.length < 2) return;
+      const idx1 = Math.floor(Math.random() * songs.length);
+      let idx2 = Math.floor(Math.random() * songs.length);
+      while (idx1 === idx2) idx2 = Math.floor(Math.random() * songs.length);
+      currentPair = [songs[idx1], songs[idx2]];
+      renderBattleArena();
+    }
+
     function renderBattleArena() {
       const arena = document.getElementById("battle-arena");
       arena.innerHTML = currentPair.map((song, i) => {
@@ -158,4 +459,254 @@
         `;
       }).join("");
     }
-<!-- ... existing code ... -->
+
+    function voteBattle(winnerId, loserId) {
+      const winner = songs.find(s => s.id === winnerId);
+      const loser = songs.find(s => s.id === loserId);
+      const K = 32;
+      const expectedWin = 1 / (1 + Math.pow(10, (loser.rating - winner.rating) / 400));
+      const expectedLose = 1 / (1 + Math.pow(10, (winner.rating - loser.rating) / 400));
+
+      winner.rating += K * (1 - expectedWin);
+      loser.rating += K * (0 - expectedLose);
+      winner.wins += 1;
+      loser.losses += 1;
+
+      const now = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+      voteLogs.unshift(`[${now}] 🏆 <strong>${winner.title}</strong> が「${loser.title}」に勝利！`);
+      if (voteLogs.length > 20) voteLogs.pop();
+
+      saveData();
+      renderLogs();
+      nextBattle();
+    }
+
+    function renderLogs() {
+      const ul = document.getElementById("vote-log");
+      if (voteLogs.length === 0) return;
+      ul.innerHTML = voteLogs.map(log => `<li>${log}</li>`).join("");
+    }
+
+    function renderPersonalRanking() {
+      const totalVotes = songs.reduce((sum, s) => sum + s.wins, 0);
+      document.getElementById("my-total-votes").textContent = `総投票数: ${totalVotes}`;
+
+      const myTop = songs
+        .filter(s => s.wins > 0)
+        .sort((a, b) => b.wins - a.wins || b.rating - a.rating)
+        .slice(0, 10);
+
+      const container = document.getElementById("personal-ranking");
+      if (myTop.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center text-xs text-gray-400 py-4">まだ投票がありません。2択バトルや推し票を入れると、ここにあなただけのTOP10が表示されます！</div>`;
+        return;
+      }
+
+      container.innerHTML = myTop.map((s, i) => {
+        const badge = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}位`;
+        return `
+          <div onclick="openDetailModal('${s.id}')" class="cursor-pointer bg-pink-50/70 hover:bg-pink-100/80 border border-pink-200 rounded-xl p-3 flex flex-col justify-between transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-sm text-pink-600">${badge}</span>
+              <span class="text-[11px] font-bold bg-white text-pink-600 px-2 py-0.5 rounded-full shadow-sm">${s.wins}勝</span>
+            </div>
+            <div class="font-bold text-xs text-gray-800 line-clamp-2 mb-1">${s.title}</div>
+            <div class="text-[10px] text-gray-500">レート: ${Math.round(s.rating)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRanking() {
+      renderPersonalRanking();
+
+      const q = document.getElementById("rank-search").value.toLowerCase();
+      const filtered = songs.filter(s => s.title.toLowerCase().includes(q));
+      filtered.sort((a, b) => b.rating - a.rating);
+
+      document.getElementById("ranking-body").innerHTML = filtered.map((s, i) => {
+        const total = s.wins + s.losses;
+        const winRate = total > 0 ? Math.round((s.wins / total) * 100) : 0;
+        const badge = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1;
+        const ytUrl = getYoutubeUrl(s);
+        return `
+          <tr class="hover:bg-pink-50/40 transition">
+            <td class="py-3 px-4 text-center font-extrabold text-base">${badge}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-gray-800 cursor-pointer hover:text-pink-600" onclick="openDetailModal('${s.id}')">${s.title}</div>
+            </td>
+            <td class="py-3 px-4 text-center font-extrabold text-pink-600">${Math.round(s.rating)}</td>
+            <td class="py-3 px-4 text-center text-xs text-gray-600">${winRate}% (${s.wins}-${s.losses})</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-red-500 hover:bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full mr-1">▶ 再生</a>
+              <button onclick="openDetailModal('${s.id}')" class="bg-gray-100 hover:bg-pink-100 text-gray-700 text-[11px] font-bold px-2.5 py-1 rounded-full">詳細</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderArchive() {
+      const q = document.getElementById("archive-search").value.toLowerCase();
+      const filtered = songs.filter(s => s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q));
+
+      document.getElementById("archive-grid").innerHTML = filtered.map(s => {
+        const ytUrl = getYoutubeUrl(s);
+        return `
+          <div onclick="openDetailModal('${s.id}')" class="card-hover cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col justify-between">
+            <div>
+              ${getFourColorCardHtml(s, "h-32")}
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-pink-600">★ ${Math.round(s.rating)}</span>
+                <span class="text-[10px] text-gray-400">${s.wins}勝 ${s.losses}敗</span>
+              </div>
+              ${s.desc ? `<p class="text-xs text-gray-600 line-clamp-2 mb-2">${s.desc}</p>` : ''}
+            </div>
+            <div class="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
+              <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="bg-red-500 hover:bg-red-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">▶ YouTubeで再生</a>
+              <span class="text-[10px] text-gray-400">💬 ${s.comments.length}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openDetailModal(id) {
+      const s = songs.find(item => item.id === id);
+      if (!s) return;
+      const ytUrl = getYoutubeUrl(s);
+
+      document.getElementById("detail-content").innerHTML = `
+        ${getFourColorCardHtml(s, "h-44")}
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow">▶ YouTubeで再生・検索</a>
+          <button type="button" onclick="directBoost('${s.id}')" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow">💖 推し票を入れる (+5)</button>
+        </div>
+
+        <div class="bg-yellow-50/70 border border-yellow-100 rounded-xl p-3 mb-4">
+          <h3 class="text-xs font-extrabold text-yellow-800 mb-1">📝 この曲のメモ・推しポイント</h3>
+          <form onsubmit="updateDesc(event, '${s.id}')" class="flex flex-col gap-2">
+            <textarea id="edit-desc" rows="2" placeholder="好きな歌詞、ライブの思い出、コールなど..." class="w-full border rounded-lg px-3 py-1.5 text-xs bg-white">${s.desc}</textarea>
+            <button type="submit" class="self-end bg-yellow-500 hover:bg-yellow-600 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow">メモを保存</button>
+          </form>
+        </div>
+
+        <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 mb-5">
+          <h3 class="text-xs font-extrabold text-blue-800 mb-1">🔗 YouTube再生リンクをカスタム登録（任意）</h3>
+          <form onsubmit="updateYtUrl(event, '${s.id}')" class="flex flex-wrap sm:flex-nowrap gap-2">
+            <input id="edit-yt-url" type="text" value="${s.ytId ? 'https://www.youtube.com/watch?v=' + s.ytId : ''}" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 border rounded-lg px-3 py-1.5 text-xs bg-white">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow whitespace-nowrap">URL保存</button>
+          </form>
+        </div>
+
+        <div class="border-t pt-4">
+          <h3 class="text-sm font-extrabold text-gray-800 mb-2">💬 みんなのコメント (${s.comments.length})</h3>
+          <form onsubmit="addComment(event, '${s.id}')" class="flex gap-2 mb-3">
+            <input id="comment-input" required type="text" placeholder="ここが好き！思い出などひとこと..." class="flex-1 border rounded-full px-3 py-1.5 text-sm">
+            <button type="submit" class="bg-gray-800 text-white text-xs font-bold px-4 py-1.5 rounded-full">投稿</button>
+          </form>
+          <ul class="space-y-2 max-h-40 overflow-y-auto text-sm">
+            ${s.comments.length === 0 ? `<li class="text-xs text-gray-400">まだコメントがありません。最初の推しポイントを書こう！</li>` : s.comments.map(c => `<li class="bg-gray-50 px-3 py-2 rounded-xl text-gray-700 text-xs">${c}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+
+      document.getElementById("detail-modal").classList.remove("hidden");
+      document.getElementById("detail-modal").classList.add("flex");
+    }
+
+    function updateDesc(e, id) {
+      e.preventDefault();
+      const s = songs.find(item => item.id === id);
+      if (!s) return;
+      s.desc = document.getElementById("edit-desc").value.trim();
+      saveData();
+      openDetailModal(id);
+      renderBattleArena();
+      renderArchive();
+    }
+
+    function updateYtUrl(e, id) {
+      e.preventDefault();
+      const input = document.getElementById("edit-yt-url").value.trim();
+      const s = songs.find(item => item.id === id);
+      if (!s) return;
+      const ytId = extractYtId(input);
+      if (input && !ytId) {
+        alert("有効なYouTubeのURLを入力してください。");
+        return;
+      }
+      s.ytId = ytId;
+      saveData();
+      openDetailModal(id);
+      renderBattleArena();
+      renderArchive();
+      renderRanking();
+    }
+
+    function directBoost(id) {
+      const s = songs.find(item => item.id === id);
+      if (!s) return;
+      s.rating += 5;
+      s.wins += 1;
+      saveData();
+      openDetailModal(id);
+      renderRanking();
+    }
+
+    function addComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById("comment-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const s = songs.find(item => item.id === id);
+      s.comments.unshift(text);
+      saveData();
+      openDetailModal(id);
+    }
+
+    function openAddModal() {
+      document.getElementById("add-modal").classList.remove("hidden");
+      document.getElementById("add-modal").classList.add("flex");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+      document.getElementById(id).classList.remove("flex");
+    }
+
+    function extractYtId(url) {
+      if (!url) return "";
+      const m = url.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function addNewSong(e) {
+      e.preventDefault();
+      const title = document.getElementById("new-title").value.trim();
+      const ytId = extractYtId(document.getElementById("new-url").value.trim());
+      const desc = document.getElementById("new-desc").value.trim();
+
+      songs.push({
+        id: "s_custom_" + Date.now(),
+        title,
+        ytId,
+        desc,
+        rating: 1500,
+        wins: 0,
+        losses: 0,
+        comments: []
+      });
+
+      saveData();
+      closeModal("add-modal");
+      e.target.reset();
+      renderRanking();
+      renderArchive();
+      alert(`「${title}」を好きな曲総選挙に追加しました！`);
+    }
+
+    init();
+  </script>
+</body>
+</html>
