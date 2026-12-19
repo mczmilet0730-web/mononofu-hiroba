@@ -6,6 +6,9 @@
   <title>ももクロ 好きな曲総選挙＆図鑑（全182曲・4色統一版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Firebase SDK (compat版で既存onclickとスムーズに連携) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap');
     body {
@@ -68,7 +71,12 @@
         <h1 class="text-lg sm:text-xl md:text-2xl font-extrabold text-transparent bg-clip-text momoclo-bar">
           🍀 ももクロ 好きな曲総選挙＆図鑑
         </h1>
-        <p class="text-[11px] sm:text-xs text-gray-500">常設・蓄積型 / 全<span id="header-count">0</span>曲（4色統一デザイン）</p>
+        <p class="text-[11px] sm:text-xs text-gray-500 flex items-center gap-1.5">
+          <span>常設・蓄積型 / 全<span id="header-count">0</span>曲（4色統一デザイン）</span>
+          <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 font-bold text-[10px]">
+            <i class="fa-solid fa-spinner fa-spin"></i> 接続中...
+          </span>
+        </p>
       </div>
       <div class="flex items-center gap-2">
         <a href="index.html" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-bold px-3 py-1.5 sm:py-2 rounded-full transition whitespace-nowrap">
@@ -248,6 +256,37 @@
   </div>
 
   <script>
+    // Firebase設定（好きな曲総選挙用: mononofu-songelection）
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-cZAc0PldDWJjs5yRGKEWPFq9LXxWHLw",
+      authDomain: "mononofu-songelection.firebaseapp.com",
+      projectId: "mononofu-songelection",
+      storageBucket: "mononofu-songelection.firebasestorage.app",
+      messagingSenderId: "770493619325",
+      appId: "1:770493619325:web:560ab14c973a89c61a6514",
+      measurementId: "G-YNX9R5GV32"
+    };
+
+    let db = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    } catch (e) {
+      console.error("Firebase初期化エラー:", e);
+    }
+
+    function setSyncBadge(status) {
+      const badge = document.getElementById("sync-badge");
+      if (!badge) return;
+      if (status === "online") {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]";
+        badge.innerHTML = `<i class="fa-solid fa-circle text-[7px]"></i> リアルタイム同期中`;
+      } else {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-bold text-[10px]";
+        badge.innerHTML = `<i class="fa-solid fa-wifi"></i> ローカル表示`;
+      }
+    }
+
     // 公式MV等のYouTube ID（再生ボタンのリンク先として使用・サムネ表示には使いません）
     const KNOWN_YT_IDS = {
       "ももいろパンチ": "L5w6Q7TeLSE",
@@ -360,32 +399,79 @@
     let songs = [];
     let voteLogs = [];
     let currentPair = [null, null];
+    let hasInitializedBattle = false;
+
+    function buildDefaultSongs() {
+      return RAW_SONG_TITLES.map((title, idx) => ({
+        id: "s" + String(idx + 1).padStart(3, "0"),
+        title,
+        ytId: KNOWN_YT_IDS[title] || "",
+        desc: "",
+        rating: 1500,
+        wins: 0,
+        losses: 0,
+        comments: []
+      }));
+    }
 
     function init() {
+      // まずは初期データをセットして即表示（通信待ちで真っ白にならないようにする）
       const saved = localStorage.getItem(STORAGE_KEY_SONGS);
-      if (saved) {
-        songs = JSON.parse(saved);
-      } else {
-        songs = RAW_SONG_TITLES.map((title, idx) => ({
-          id: "s" + String(idx + 1).padStart(3, "0"),
-          title,
-          ytId: KNOWN_YT_IDS[title] || "",
-          desc: "",
-          rating: 1500,
-          wins: 0,
-          losses: 0,
-          comments: []
-        }));
-        saveData();
-      }
+      songs = saved ? JSON.parse(saved) : buildDefaultSongs();
+
       const savedLogs = localStorage.getItem(STORAGE_KEY_LOGS);
       if (savedLogs) voteLogs = JSON.parse(savedLogs);
 
       updateCounters();
       renderLogs();
       nextBattle();
+      hasInitializedBattle = true;
       renderRanking();
       renderArchive();
+
+      // Firestoreから全曲のリアルタイム同期を開始
+      if (db) {
+        db.collection("songs").onSnapshot(
+          (snapshot) => {
+            setSyncBadge("online");
+            if (snapshot.empty) {
+              // 初回のみ全182曲をFirestoreへ一括登録
+              const batch = db.batch();
+              const defaults = buildDefaultSongs();
+              defaults.forEach(s => {
+                batch.set(db.collection("songs").doc(s.id), s);
+              });
+              batch.commit().catch(err => console.error("初期登録エラー:", err));
+              return;
+            }
+            const remoteSongs = [];
+            snapshot.forEach(doc => {
+              remoteSongs.push({ id: doc.id, ...doc.data() });
+            });
+            songs = remoteSongs;
+            localStorage.setItem(STORAGE_KEY_SONGS, JSON.stringify(songs));
+            updateCounters();
+            renderRanking();
+            renderArchive();
+            if (!hasInitializedBattle) {
+              nextBattle();
+              hasInitializedBattle = true;
+            }
+          },
+          (error) => {
+            console.error("Firestore同期エラー:", error);
+            setSyncBadge("offline");
+          }
+        );
+      } else {
+        setSyncBadge("offline");
+      }
+    }
+
+    function saveSongToCloud(song) {
+      if (!db || !song || !song.id) return;
+      db.collection("songs").doc(song.id).set(song, { merge: true })
+        .catch(err => console.error("Firestore保存エラー:", err));
     }
 
     function updateCounters() {
@@ -477,6 +563,8 @@
       if (voteLogs.length > 20) voteLogs.pop();
 
       saveData();
+      saveSongToCloud(winner);
+      saveSongToCloud(loser);
       renderLogs();
       nextBattle();
     }
@@ -621,6 +709,7 @@
       if (!s) return;
       s.desc = document.getElementById("edit-desc").value.trim();
       saveData();
+      saveSongToCloud(s);
       openDetailModal(id);
       renderBattleArena();
       renderArchive();
@@ -638,6 +727,7 @@
       }
       s.ytId = ytId;
       saveData();
+      saveSongToCloud(s);
       openDetailModal(id);
       renderBattleArena();
       renderArchive();
@@ -650,6 +740,7 @@
       s.rating += 5;
       s.wins += 1;
       saveData();
+      saveSongToCloud(s);
       openDetailModal(id);
       renderRanking();
     }
@@ -662,6 +753,7 @@
       const s = songs.find(item => item.id === id);
       s.comments.unshift(text);
       saveData();
+      saveSongToCloud(s);
       openDetailModal(id);
     }
 
@@ -687,7 +779,7 @@
       const ytId = extractYtId(document.getElementById("new-url").value.trim());
       const desc = document.getElementById("new-desc").value.trim();
 
-      songs.push({
+      const newSong = {
         id: "s_custom_" + Date.now(),
         title,
         ytId,
@@ -696,9 +788,11 @@
         wins: 0,
         losses: 0,
         comments: []
-      });
+      };
+      songs.push(newSong);
 
       saveData();
+      saveSongToCloud(newSong);
       closeModal("add-modal");
       e.target.reset();
       renderRanking();
