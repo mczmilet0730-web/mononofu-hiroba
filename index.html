@@ -873,7 +873,24 @@
             { title: "仮想ディストピア", mood: "hype", fortune: "大吉", color: "紫（高城れに）", colorClass: "from-momoPurple to-momoPink", action: "新しいアイデアをメモに書き出す", msg: "ちょっとしたひらめきが大当たりしそう！直感を信じてみて。" },
             { title: "サラバ、愛しき悲しみたちよ", mood: "cheer", fortune: "大吉", color: "黄（玉井詩織）", colorClass: "from-amber-400 to-momoRed", action: "嫌なことは全部書き出してポイッ", msg: "モヤモヤを手放すベストタイミング！心がスッと軽くなるよ。" },
             { title: "クローバーとダイヤモンド", mood: "emo", fortune: "大吉", color: "箱推し4色", colorClass: "from-momoPink to-momoPurple", action: "身近な人に「ありがとう」を伝える", msg: "何気ない日常の中に、宝石みたいな瞬間が隠れている日。" },
-            { title: "笑一笑 〜シャオイーシャオ！〜", mood: "cheer", fortune: "超大吉", color: "ピンク（佐々木彩夏）", colorClass: "from-momoPink to-momoYellow", action: "鏡の前でニッコリ笑顔！", msg: "笑う門には福来る！あなたの笑顔が周りまでハッピーにする日。" }
+            { title: "笑一笑 〜シャオイーシャオ！〜", mood: "cheer", fortune: "超大吉", color: "ピンク（佐々木彩夏）", colorClass: "from-momoPink to-momoYellow", action: "鏡の前でニッコリ笑顔！", msg: "笑う門には福来る！あなたの笑顔が周りまでハッピーにする日。" },
+                        // --- 追加：🔥 テンション上げたい ---
+            { title: "ココ☆ナツ", mood: "hype", fortune: "大吉", color: "ピンク", bgClass: "bg-pink-500", message: "難しいことは忘れて「コココココ！」で最高に弾けよう！", action: "全力でココ☆ナツダンス！" },
+            { title: "ワニとシャンプー", mood: "hype", fortune: "中吉", color: "赤", bgClass: "bg-red-500", message: "忙しい日こそ勢いで乗り切れる！扇子のように心を回そう。", action: "タスクを1つだけ速攻で片付ける！" },
+            { title: "ツヨクツヨク", mood: "hype", fortune: "大吉", color: "黄", bgClass: "bg-yellow-400", message: "今日のあなたは最強モード！タオルを回す勢いでGO！", action: "好きな飲み物で気合いを入れる！" },
+            { title: "あんた飛ばしすぎ！！", mood: "hype", fortune: "吉", color: "紫", bgClass: "bg-purple-500", message: "ブレーキなんていらない日。周りの目を気にせず突き進もう！", action: "いつもより少しテンポ速めで歩く！" },
+
+            // --- 追加：✨ 元気・励まし ---
+            { title: "笑―笑～シャオイーシャオ～", mood: "cheer", fortune: "大吉", color: "黄", bgClass: "bg-yellow-400", message: "笑う門には福来る！まずは口角を少し上げるところから。", action: "鏡の前でニッコリ笑ってみる！" },
+            { title: "コノウタ", mood: "cheer", fortune: "中吉", color: "ピンク", bgClass: "bg-pink-500", message: "あなたの一歩はちゃんと誰かの力になっているよ。", action: "大切な人に短いお礼を送る！" },
+            { title: "ザ・ゴールデン・ヒストリー", mood: "cheer", fortune: "大吉", color: "赤", bgClass: "bg-red-500", message: "何気ない今日も、あとから振り返れば黄金の歴史になる！", action: "今日の楽しかったことを1つメモする！" },
+            { title: "Heroes", mood: "cheer", fortune: "吉", color: "紫", bgClass: "bg-purple-500", message: "誰の中にもヒーローはいる。今日の主役はあなたです！", action: "背筋をピンと伸ばして深呼吸する！" },
+
+            // --- 追加：💧 エモい・泣ける ---
+            { title: "モノクロデッサン", mood: "emo", fortune: "大吉", color: "紫", bgClass: "bg-purple-500", message: "いろんな色が重なるから、毎日はもっと鮮やかになるよ。", action: "推し色のアイテムを身につける！" },
+            { title: "灰とダイヤモンド", mood: "emo", fortune: "中吉", color: "赤", bgClass: "bg-red-500", message: "迷いや葛藤も、いつか輝く原石に変わる大切な時間。", action: "夜にゆっくり好きな曲を聴く！" },
+            { title: "白い風", mood: "emo", fortune: "大吉", color: "ピンク", bgClass: "bg-pink-500", message: "冬の空気のように澄んだ気持ちで、自分自身をいたわってね。", action: "温かい飲み物でホッと一息つく！" },
+            { title: "今宵、ライブの下で", mood: "emo", fortune: "吉", color: "黄", bgClass: "bg-yellow-400", message: "離れていても、同じ空と音楽でみんな繋がっているよ。", action: "お気に入りのライブ映像を1曲観る！" },
         ];
 
         let currentMood = 'all';
@@ -981,10 +998,10 @@
         // ==========================================
         const PRESET_SONGS = [
             "行くぜっ！怪盗少女", "走れ！", "サラバ、愛しき悲しみたちよ", "労働讃歌", "ツヨクツヨク",
-            "モノノフニッポン", "泣いてもいいんだよ", "仮想ディストピア", "クローバーとダイヤモンド",
-            "笑一笑 〜シャオイーシャオ！〜", "オレンジノート", "コノウタ", "灰とダイヤモンド",
+            "MONONOFUNIPPON feat.布袋寅泰", "泣いてもいいんだよ", "仮想ディストピア", "白い風",
+            "笑一笑 〜シャオイーシャオ！〜", "オレンジノート", "コノウタ", "ココ☆ナツ","ワニとシャンプー"
             "MOON PRIDE", "『Z』の誓い", "マホロバケーション", "青春賦", "白金の夜明け",
-            "BLAST!", "The Diamond Four", "stay gold", "Event Horizon", "一味同心", "レナセールセレナーデ", "Heroes"
+            "BLAST!", "The Diamond Four", "stay gold", "Event Horizon", "レナセールセレナーデ", "Heroes","会心の一劇","無我夢中"
         ];
 
         let mainList = [];
