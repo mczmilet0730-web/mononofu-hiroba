@@ -494,17 +494,17 @@
           : "tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-gray-100 text-gray-600 hover:bg-gray-200";
       });
       if (tab === "ranking") renderRanking();
-      if (tab === "archive") renderArchive();
-    }
-
-    function getYoutubeUrl(song) {
-      return song.ytId
-        ? `https://www.youtube.com/watch?v=${song.ytId}`
-        : `https://www.youtube.com/results?search_query=ももいろクローバーZ+${encodeURIComponent(song.title)}`;
-    }
-
-    // すべて4色背景に統一（サムネなし）
+    // すべて4色背景に統一（サムネなし） -> ジャケ写URLがあれば表示、なければ4色背景にフォールバック
     function getFourColorCardHtml(song, heightClass = "h-44") {
+      if (song.jacketUrl) {
+        return `
+          <div class="relative w-full ${heightClass} rounded-lg sm:rounded-xl mb-2 sm:mb-3 overflow-hidden momoclo-gradient flex items-center justify-center text-white font-extrabold text-sm sm:text-xl md:text-2xl p-2 sm:p-4 text-center shadow-inner">
+            <img src="${song.jacketUrl}" alt="${song.title} ジャケット" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">
+            <div class="absolute inset-0 bg-black/45"></div>
+            <span class="relative z-10 drop-shadow-md leading-snug line-clamp-3">${song.title}</span>
+          </div>
+        `;
+      }
       return `
         <div class="w-full ${heightClass} rounded-lg sm:rounded-xl mb-2 sm:mb-3 momoclo-gradient flex items-center justify-center text-white font-extrabold text-sm sm:text-xl md:text-2xl p-2 sm:p-4 text-center shadow-inner drop-shadow break-words">
           <span class="drop-shadow-md leading-snug line-clamp-3">${song.title}</span>
@@ -687,6 +687,15 @@
           </form>
         </div>
 
+        <div class="bg-purple-50/70 border border-purple-100 rounded-xl p-3 mb-5">
+          <h3 class="text-xs font-extrabold text-purple-800 mb-1">💿 アルバム・ジャケ写の画像URL（任意）</h3>
+          <form onsubmit="updateJacketUrl(event, '${s.id}')" class="flex flex-wrap sm:flex-nowrap gap-2">
+            <input id="edit-jacket-url" type="url" value="${s.jacketUrl || ''}" placeholder="https://.../jacket.jpg" class="flex-1 border rounded-lg px-3 py-1.5 text-xs bg-white">
+            <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow whitespace-nowrap">画像保存</button>
+          </form>
+          <p class="text-[10px] text-purple-700/80 mt-1">※ 未登録または画像が読み込めない場合は自動で4色背景になります。</p>
+        </div>
+
         <div class="border-t pt-4">
           <h3 class="text-sm font-extrabold text-gray-800 mb-2">💬 みんなのコメント (${s.comments.length})</h3>
           <form onsubmit="addComment(event, '${s.id}')" class="flex gap-2 mb-3">
@@ -734,15 +743,17 @@
       renderRanking();
     }
 
-    function directBoost(id) {
+    function updateJacketUrl(e, id) {
+      e.preventDefault();
+      const input = document.getElementById("edit-jacket-url").value.trim();
       const s = songs.find(item => item.id === id);
       if (!s) return;
-      s.rating += 5;
-      s.wins += 1;
+      s.jacketUrl = input;
       saveData();
       saveSongToCloud(s);
       openDetailModal(id);
-      renderRanking();
+      renderBattleArena();
+      renderArchive();
     }
 
     function addComment(e, id) {
