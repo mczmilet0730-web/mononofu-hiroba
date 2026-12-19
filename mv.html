@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ももクロ 推しMVナンバーワン総選挙＆振り返り図鑑（完全版）</title>
+  <title>ももクロ 推しMVナンバーワン総選挙＆振り返り図鑑（リアルタイム版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Firebase SDK (compat版で既存onclickとスムーズに連携) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap');
     body {
@@ -65,7 +68,12 @@
         <h1 class="text-lg sm:text-xl md:text-2xl font-extrabold text-transparent bg-clip-text momoclo-gradient">
           🍀 ももクロ 推しMV総選挙＆図鑑
         </h1>
-        <p class="text-[11px] sm:text-xs text-gray-500">常設・蓄積型 / インディーズ〜最新曲まで全61曲網羅</p>
+        <p class="text-[11px] sm:text-xs text-gray-500 flex items-center gap-1.5">
+          <span>インディーズ〜最新曲まで全<span id="header-count">61</span>曲</span>
+          <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 font-bold text-[10px]">
+            <i class="fa-solid fa-spinner fa-spin"></i> 接続中...
+          </span>
+        </p>
       </div>
       <div class="flex items-center gap-2">
         <a href="index.html" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-bold px-3 py-1.5 sm:py-2 rounded-full transition whitespace-nowrap">
@@ -97,7 +105,7 @@
     <section id="view-battle" class="space-y-4 sm:space-y-6">
       <div class="bg-white rounded-2xl p-3 sm:p-5 shadow-md text-center">
         <h2 class="text-base sm:text-xl font-extrabold text-gray-800 mb-0.5 sm:mb-1">どっちのMVが好き？</h2>
-        <p class="text-[11px] sm:text-sm text-gray-500 mb-3 sm:mb-4">タップするだけでランキングがリアルタイムに更新されます！</p>
+        <p class="text-[11px] sm:text-sm text-gray-500 mb-3 sm:mb-4">タップするだけで、みんなのランキングがリアルタイムに更新されます！</p>
 
         <div class="grid grid-cols-2 gap-2.5 sm:gap-4 items-stretch" id="battle-arena">
           <!-- JSで2つのカードを生成 -->
@@ -123,28 +131,18 @@
     <section id="view-ranking" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-extrabold text-gray-800">🏆 総合ランキング</h2>
-          <p class="text-xs text-gray-500">レート順・勝率・勝敗数が随時蓄積されます</p>
+          <h2 class="text-lg font-extrabold text-gray-800">🏆 推しMV総合ランキング</h2>
+          <p class="text-xs text-gray-500">レート順・勝率・勝敗数が全員でリアルタイムに蓄積されます</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <select id="rank-era-filter" onchange="renderRanking()" class="text-sm border rounded-full px-3 py-1.5 bg-gray-50 font-bold">
-            <option value="all">すべての時代</option>
-            <option value="2009-2011">2009-2011 (初期・インディーズ〜)</option>
-            <option value="2012-2014">2012-2014 (Z初期・国立期)</option>
-            <option value="2015-2017">2015-2017 (アルバム充実期)</option>
-            <option value="2018-2020">2018-2020 (4人体制・10周年〜)</option>
-            <option value="2021-最新">2021-最新</option>
+          <select id="rank-era" onchange="renderRanking()" class="text-xs sm:text-sm border rounded-full px-3 py-1.5 bg-gray-50">
+            <option value="all">すべての年代</option>
+            <option value="2009-2013">2009〜2013年</option>
+            <option value="2014-2017">2014〜2017年</option>
+            <option value="2018-2021">2018〜2021年</option>
+            <option value="2022-2026">2022〜2026年</option>
           </select>
-          <select id="rank-tag-filter" onchange="renderRanking()" class="text-sm border rounded-full px-3 py-1.5 bg-gray-50 font-bold">
-            <option value="all">すべてのテイスト</option>
-            <option value="ダンス・定番">ダンス・定番</option>
-            <option value="ストーリー仕立て">ストーリー仕立て</option>
-            <option value="カッコいい系">カッコいい系</option>
-            <option value="わちゃわちゃ">わちゃわちゃ</option>
-            <option value="エモい・感動">エモい・感動</option>
-            <option value="アニメ・コラボ">アニメ・コラボ</option>
-            <option value="ロケ撮影">ロケ撮影</option>
-          </select>
+          <input id="rank-search" oninput="renderRanking()" type="text" placeholder="曲名で絞り込み..." class="text-xs sm:text-sm border rounded-full px-4 py-1.5 bg-gray-50 w-40 sm:w-52">
         </div>
       </div>
 
@@ -153,11 +151,11 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-gray-50 border-b text-xs text-gray-500">
-                <th class="py-3 px-4 w-16 text-center">順位</th>
-                <th class="py-3 px-4">MVタイトル / 時代・タグ</th>
-                <th class="py-3 px-4 text-center">レート</th>
-                <th class="py-3 px-4 text-center">勝率 (勝-敗)</th>
-                <th class="py-3 px-4 text-center">操作</th>
+                <th class="py-3 px-3 w-14 text-center">順位</th>
+                <th class="py-3 px-3">MV</th>
+                <th class="py-3 px-3 text-center">レート</th>
+                <th class="py-3 px-3 text-center">勝率 (勝-敗)</th>
+                <th class="py-3 px-3 text-center">操作</th>
               </tr>
             </thead>
             <tbody id="ranking-body" class="divide-y divide-gray-100 text-sm">
@@ -168,20 +166,20 @@
       </div>
     </section>
 
-    <!-- ========== 3. MV図鑑・振り返り画面 ========== -->
+    <!-- ========== 3. MV振り返り図鑑画面 ========== -->
     <section id="view-archive" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-md space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-extrabold text-gray-800">📖 MV振り返り図鑑</h2>
-          <input id="archive-search" oninput="renderArchive()" type="text" placeholder="曲名・キーワードで検索..." class="border rounded-full px-4 py-1.5 text-sm w-full sm:w-64 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-pink-400">
-        </div>
-        <div class="flex flex-wrap gap-2" id="era-pills">
-          <button onclick="setArchiveEra('all')" class="era-pill px-3 py-1 rounded-full text-xs font-bold bg-pink-500 text-white" data-era="all">すべて</button>
-          <button onclick="setArchiveEra('2009-2011')" class="era-pill px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600" data-era="2009-2011">2009-2011</button>
-          <button onclick="setArchiveEra('2012-2014')" class="era-pill px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600" data-era="2012-2014">2012-2014</button>
-          <button onclick="setArchiveEra('2015-2017')" class="era-pill px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600" data-era="2015-2017">2015-2017</button>
-          <button onclick="setArchiveEra('2018-2020')" class="era-pill px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600" data-era="2018-2020">2018-2020</button>
-          <button onclick="setArchiveEra('2021-最新')" class="era-pill px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600" data-era="2021-最新">2021-最新</button>
+      <div class="bg-white rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold text-gray-800">📖 ももクロMV振り返り図鑑</h2>
+        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+          <select id="archive-tag" onchange="renderArchive()" class="text-xs sm:text-sm border rounded-full px-3 py-1.5 bg-gray-50">
+            <option value="all">すべてのタグ</option>
+            <option value="カッコいい系">カッコいい系</option>
+            <option value="エモい・感動">エモい・感動</option>
+            <option value="わちゃわちゃ・面白い">わちゃわちゃ・面白い</option>
+            <option value="ダンス・衣装">ダンス・衣装</option>
+            <option value="伝説・初期">伝説・初期</option>
+          </select>
+          <input id="archive-search" oninput="renderArchive()" type="text" placeholder="曲名・メモで検索..." class="border rounded-full px-4 py-1.5 text-xs sm:text-sm flex-1 sm:w-56 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-pink-400">
         </div>
       </div>
 
@@ -192,14 +190,14 @@
 
   </main>
 
-  <!-- ★追加：アプリ風 固定ボトムナビゲーションバー（index.htmlと共通） -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-pink-100 shadow-[0_-4px_20px_rgba(255,102,178,0.12)] z-50 pb-safe" style="position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999;">
+  <!-- アプリ風 固定ボトムナビゲーションバー -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-pink-100 shadow-[0_-4px_20px_rgba(255,102,178,0.12)] z-50 pb-safe" style="position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; z-index: 9999 !important; display: block !important;">
     <div class="max-w-xl mx-auto grid grid-cols-6 h-16">
       <a href="index.html" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
         <i class="fa-solid fa-house text-base"></i>
         <span class="text-[9px]">ホーム</span>
       </a>
-      <a href="mv.html" class="flex flex-col items-center justify-center gap-0.5 text-pink-500 font-extrabold transition">
+      <a href="mv.html" class="flex flex-col items-center justify-center gap-0.5 text-rose-500 font-extrabold transition">
         <i class="fa-solid fa-film text-base"></i>
         <span class="text-[9px]">MV選挙</span>
       </a>
@@ -222,7 +220,7 @@
     </div>
   </nav>
 
-  <!-- ========== 詳細・振り返りモーダル ========== -->
+  <!-- ========== 詳細・コメントモーダル ========== -->
   <div id="detail-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
       <button onclick="closeModal('detail-modal')" class="absolute top-4 right-4 bg-gray-100 hover:bg-gray-200 w-8 h-8 rounded-full font-bold text-gray-600">✕</button>
@@ -235,24 +233,24 @@
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
       <button onclick="closeModal('add-modal')" class="absolute top-4 right-4 bg-gray-100 hover:bg-gray-200 w-8 h-8 rounded-full font-bold text-gray-600">✕</button>
       <h2 class="text-lg font-extrabold text-gray-800 mb-4">＋ 新しいMVを図鑑＆総選挙に追加</h2>
-      <form onsubmit="addNewMV(event)" class="space-y-3 text-sm">
+      <form onsubmit="addNewMv(event)" class="space-y-3 text-sm">
         <div>
           <label class="block font-bold mb-1">曲名 *</label>
-          <input id="new-title" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="例：〇〇〇〇">
+          <input id="new-title" required type="text" class="w-full border rounded-lg px-3 py-2" placeholder="例：新曲タイトル">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold mb-1">公開年 *</label>
-            <input id="new-year" required type="number" value="2025" class="w-full border rounded-lg px-3 py-2">
+            <label class="block font-bold mb-1">公開年</label>
+            <input id="new-year" type="number" value="2026" min="2008" max="2030" class="w-full border rounded-lg px-3 py-2">
           </div>
           <div>
-            <label class="block font-bold mb-1">時代区分 *</label>
-            <select id="new-era" class="w-full border rounded-lg px-3 py-2">
-              <option value="2009-2011">2009-2011</option>
-              <option value="2012-2014">2012-2014</option>
-              <option value="2015-2017">2015-2017</option>
-              <option value="2018-2020">2018-2020</option>
-              <option value="2021-最新" selected>2021-最新</option>
+            <label class="block font-bold mb-1">雰囲気タグ</label>
+            <select id="new-tag" class="w-full border rounded-lg px-3 py-2">
+              <option value="カッコいい系">カッコいい系</option>
+              <option value="エモい・感動">エモい・感動</option>
+              <option value="わちゃわちゃ・面白い">わちゃわちゃ・面白い</option>
+              <option value="ダンス・衣装">ダンス・衣装</option>
+              <option value="伝説・初期">伝説・初期</option>
             </select>
           </div>
         </div>
@@ -261,16 +259,8 @@
           <input id="new-url" type="url" class="w-full border rounded-lg px-3 py-2" placeholder="https://www.youtube.com/watch?v=...">
         </div>
         <div>
-          <label class="block font-bold mb-1">テイストタグ（カンマ区切り）</label>
-          <input id="new-tags" type="text" class="w-full border rounded-lg px-3 py-2" placeholder="例：ダンス・定番, カッコいい系">
-        </div>
-        <div>
-          <label class="block font-bold mb-1">振り返り解説</label>
-          <textarea id="new-desc" rows="2" class="w-full border rounded-lg px-3 py-2" placeholder="どんなMVかメモ..."></textarea>
-        </div>
-        <div>
-          <label class="block font-bold mb-1">見どころポイント（改行で複数入力）</label>
-          <textarea id="new-highlights" rows="2" class="w-full border rounded-lg px-3 py-2" placeholder="サビの衣装替え&#10;ラストの表情"></textarea>
+          <label class="block font-bold mb-1">見どころ・メモ（任意）</label>
+          <textarea id="new-desc" rows="2" class="w-full border rounded-lg px-3 py-2" placeholder="好きなシーンや衣装のポイントなど..."></textarea>
         </div>
         <button type="submit" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-2.5 rounded-full shadow">
           登録して総選挙に参加させる！
@@ -279,101 +269,199 @@
     </div>
   </div>
 
+  <!-- ========== メッセージ通知トースト ========== -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full shadow-lg z-[10000] hidden transition"></div>
+
   <script>
-    const INITIAL_MVS = [
-      { id: "m01", title: "ももいろパンチ", year: 2009, era: "2009-2011", tags: ["ダンス・定番", "ロケ撮影"], desc: "記念すべきインディーズ1stシングル。和風テイストと初々しいメンバーの表情が詰まった原点。", highlights: ["初々しい和風衣装と髪飾り", "元気いっぱいのパンチ振り付け", "原点ならではの全力感"], ytId: "L5w6Q7TeLSE" },
-      { id: "m02", title: "未来へススメ！", year: 2009, era: "2009-2011", tags: ["ダンス・定番", "エモい・感動"], desc: "インディーズ2ndシングル。真っ直ぐに未来へ突き進む爽やかな楽曲と青空の下でのシーンが印象的。", highlights: ["爽やかな笑顔と全力ダンス", "サビのキャッチーな振り付け", "若さあふれる疾走感"], ytId: "yOX0u6ns3Zs" },
-      { id: "m03", title: "行くぜっ！怪盗少女", year: 2010, era: "2009-2011", tags: ["ダンス・定番", "ストーリー仕立て"], desc: "伝説のメジャーデビュー曲。怪盗になったメンバーが宝石を盗み出すコミカルで超アクロバティックな名作。", highlights: ["かなこぉ↑↑のエビ反りジャンプ", "それぞれの怪盗コスチューム", "目まぐるしく変わる展開"], ytId: "u7z9M0vFPbI" },
-      { id: "m04", title: "ピンキージョーンズ", year: 2010, era: "2009-2011", tags: ["わちゃわちゃ", "ダンス・定番"], desc: "メジャー2ndシングル。カラフルでカオスな世界観と、メンバーが所狭しと暴れ回るエネルギー全開のMV。", highlights: ["カラフルすぎる衣装と演出", "サビのクセになる振り付け", "メンバーの変顔・コミカルな表情"], ytId: "qVn3_qeIrBA" },
-      { id: "m05", title: "ミライボウル", year: 2011, era: "2009-2011", tags: ["アニメ・コラボ", "ダンス・定番"], desc: "アニメ『ドラゴンクライシス！』EDテーマ。カラフルなセットの中で繰り広げられるポップで可愛い一曲。", highlights: ["キュートなポーズの連発", "リズミカルなカット割り", "初期ならではの無邪気さ"], ytId: "KUoy582ePlQ" },
-      { id: "m06", title: "Chai Maxx", year: 2011, era: "2009-2011", tags: ["ダンス・定番", "わちゃわちゃ"], desc: "ライブ定番中の定番！一度見たら絶対に真似したくなるコミカルでキレキレなダンスが最大の魅力。", highlights: ["中毒性の高い独特なダンス", "サビのフリコピしたくなる動き", "メンバーの楽しそうな表情"], ytId: "kI429sOiQ3w" },
-      { id: "m07", title: "Z伝説 ～終わりなき革命～", year: 2011, era: "2009-2011", tags: ["ストーリー仕立て", "わちゃわちゃ"], desc: "「Z」として再出発した記念すべき戦隊ヒーロー風MV。巨大怪獣やナレーションなどネタ満載の名作。", highlights: ["戦隊ヒーロー風のスーツとヘルメット", "立木文彦さんの熱いナレーション", "『Z』ポーズの決めシーン"], ytId: "oCRlKdMnPLI" },
-      { id: "m08", title: "D'の純情", year: 2011, era: "2009-2011", tags: ["カッコいい系", "ダンス・定番"], desc: "『Z伝説』と同時発売されたシリアスで熱い楽曲。真剣な表情と力強いパフォーマンスが光る。", highlights: ["クールで真剣な眼差し", "キレのあるフォーメーション", "『Z伝説』とのギャップ"], ytId: "UVKHgXoqyuc" },
-      { id: "m09", title: "労働讃歌", year: 2011, era: "2009-2011", tags: ["ストーリー仕立て", "わちゃわちゃ"], desc: "働くすべての人へ贈る応援歌。スーツ姿のメンバーが会社員になりきるユーモラスな演出が最高。", highlights: ["可愛いスーツ・作業着姿", "ディスコ調の楽しいダンス", "「労働！」の力強い掛け声"], ytId: "GDhFNdmVR5U" },
-      { id: "m10", title: "サンタさん", year: 2011, era: "2009-2011", tags: ["わちゃわちゃ", "ダンス・定番"], desc: "ももクリの超定番クリスマスソング！サンタ衣装でのわちゃわちゃ感とれにちゃんのマジックが見どころ。", highlights: ["メンバーそれぞれのサンタ衣装", "れにちゃんのちょっと不思議な演出", "多幸感あふれるサビ"], ytId: "LwMuHy8t_Vk" },
-      { id: "m11", title: "猛烈宇宙交響曲・第七楽章「無限の愛」", year: 2012, era: "2012-2014", tags: ["カッコいい系", "ストーリー仕立て"], desc: "宇宙空間を舞台にした壮大なSF超大作MV。ギターにマーティ・フリードマンも参加した超熱い一曲。", highlights: ["マーティとの激しい共演シーン", "壮大な宇宙観とバトル演出", "メンバーの凛々しい表情"], ytId: "TIokp4MonxE" },
-      { id: "m12", title: "Z女戦争", year: 2012, era: "2012-2014", tags: ["ストーリー仕立て", "わちゃわちゃ"], desc: "ティカ・αことやくしまるえつこ制作。謎の生物と戦う乙女たちを描いたシュールで中毒性の高い7分超の大作。", highlights: ["独特すぎるシュールな世界観", "衣装やアイテムの細かい作り込み", "合唱コンクール風のラスト"], ytId: "-72Lje6nwg0" },
-      { id: "m13", title: "PUSH", year: 2012, era: "2012-2014", tags: ["ダンス・定番", "わちゃわちゃ"], desc: "ロッテ『爽』CMソング。元気いっぱいの掛け声とポップなダンスで、とにかくテンションを押し上げてくれる応援曲。", highlights: ["弾ける笑顔とパワフルな振り付け", "CMでもおなじみの爽快感", "みんなで盛り上がる掛け声"], ytId: "5degcfbioz4" },
-      { id: "m14", title: "サラバ、愛しき悲しみたちよ", year: 2012, era: "2012-2014", tags: ["カッコいい系", "ストーリー仕立て"], desc: "布袋寅泰作曲。白の天使と黒の悪魔の衣装が対照的な、ももクロ史上屈指のスタイリッシュ＆シリアスMV。", highlights: ["天使（白）と悪魔（黒）の衣装対比", "圧巻のダンスと照明演出", "曲の世界観にマッチしたドラマ性"], ytId: "OWSbfCPkTBk" },
-      { id: "m15", title: "Neo STARGATE", year: 2013, era: "2012-2014", tags: ["カッコいい系", "ストーリー仕立て"], desc: "2ndアルバム『5TH DIMENSION』の幕開け。SF映画のような近未来ビジュアルと神々しい演出が圧巻。", highlights: ["衝撃的なビジュアルと造形美", "荘厳で幻想的な世界観", "新次元への扉を開く導入感"], ytId: "tiX22vnR-SU" },
-      { id: "m16", title: "BIRTH Ø BIRTH", year: 2013, era: "2012-2014", tags: ["カッコいい系", "ストーリー仕立て"], desc: "『Neo STARGATE』に続くSF世界観の楽曲。重厚なビートとアーティスティックな映像美が光る。", highlights: ["幻想的な光の演出", "大人びたメンバーの表情", "アルバムのコンセプトを体現"], ytId: "TddL31RBOZo" },
-      { id: "m17", title: "GOUNN", year: 2013, era: "2012-2014", tags: ["カッコいい系", "ストーリー仕立て"], desc: "仏教用語をテーマにした異色かつ荘厳な大作。インド映画風の色鮮やかな衣装と圧倒的な美術セットが必見。", highlights: ["豪華すぎる美術セットと衣装", "千手観音を思わせるダンス", "神秘的で重厚な雰囲気"], ytId: "XlbrTlhX_Ww" },
-      { id: "m18", title: "泣いてもいいんだよ", year: 2014, era: "2012-2014", tags: ["エモい・感動", "カッコいい系"], desc: "中島みゆき作詞・作曲。映画『悪夢ちゃん』主題歌。モノクロから光へと変わる映像と力強いメッセージが胸に刺さる。", highlights: ["感情を揺さぶる歌詞と表情", "力強いロックサウンド", "誰かに寄り添う温かいメッセージ"], ytId: "TC1Q7DuNKfw" },
-      { id: "m19", title: "MOON PRIDE", year: 2014, era: "2012-2014", tags: ["アニメ・コラボ", "カッコいい系"], desc: "『美少女戦士セーラームーンCrystal』OP主題歌。Revo作曲のシンフォニックな楽曲に全編アニメ映像が融合。", highlights: ["セーラームーンとの夢のコラボ", "Revo節全開の壮大なサウンド", "キラキラした王道ヒロイン感"], ytId: "c0Va228UhRs" },
-      { id: "m20", title: "夢の浮世に咲いてみな", year: 2015, era: "2015-2017", tags: ["アニメ・コラボ", "カッコいい系"], desc: "伝説のロックバンドKISSとの衝撃コラボ！浮世絵の世界観とメンバーの和風メイク＆衣装が超豪華。", highlights: ["KISSとの国境を超えた共演", "圧倒的な浮世絵アート映像", "華やかで迫力満点の衣装"], ytId: "ivJZljEostE" },
-      { id: "m21", title: "青春賦", year: 2015, era: "2015-2017", tags: ["エモい・感動", "ストーリー仕立て"], desc: "主演映画『幕が上がる』主題歌。制服姿のメンバーが見せる等身大の青春と切なさに涙が止まらない名作。", highlights: ["制服姿の爽やかで切ない表情", "映画の記憶が蘇るエモさ", "卒業シーズンに聴きたい名曲"], ytId: "Ns05Cyj2v2s" },
-      { id: "m22", title: "『Z』の誓い", year: 2015, era: "2015-2017", tags: ["アニメ・コラボ", "カッコいい系"], desc: "映画『ドラゴンボールZ 復活の「F」』主題歌。フリーザ風・悟空風などドラゴンボール愛あふれる衣装で戦う。", highlights: ["ドラゴンボールオマージュの衣装", "熱いアクション＆エネルギー波演出", "王道アニソンの気持ちよさ"], ytId: "xYYhAryLnHY" },
-      { id: "m23", title: "WE ARE BORN", year: 2016, era: "2015-2017", tags: ["カッコいい系", "ストーリー仕立て"], desc: "3rdアルバム『AMARANTHUS』のリード曲。生命の誕生をテーマにした幻想的でエネルギッシュなMV。", highlights: ["生命力あふれる大胆な映像表現", "迫力満点のダンスとフォーメーション", "アルバムのコンセプトを象徴"], ytId: "XCoV61JBYwM" },
-      { id: "m24", title: "DECORATION", year: 2016, era: "2015-2017", tags: ["カッコいい系", "ストーリー仕立て"], desc: "アルバム『AMARANTHUS』収録。華やかさとちょっぴり不気味なダークさが同居する、アート性の高いMV。", highlights: ["独創的なメイクとファッション", "ダークで幻想的な世界観", "表情の表現力が光るカット"], ytId: "thvKefEov3w" },
-      { id: "m25", title: "マホロバケーション", year: 2016, era: "2015-2017", tags: ["わちゃわちゃ", "ダンス・定番"], desc: "4thアルバム『白金の夜明け』収録。和のテイストとファンキーなベースが融合した最高に踊れるパーティーチューン。", highlights: ["日本の祭り感×ファンクの融合", "楽しそうに踊るメンバー", "思わず体が動くリズム感"], ytId: "JPKX9gsZhi8" },
-      { id: "m26", title: "白金の夜明け", year: 2016, era: "2015-2017", tags: ["エモい・感動", "ストーリー仕立て"], desc: "アルバム表題曲。壮大で美しい夜明けの映像とともに、どんな闇も越えていく希望を歌い上げる感動作。", highlights: ["静から動へ広がる圧倒的な展開", "涙を誘う力強い歌声", "美しい光と映像のコントラスト"], ytId: "oIMNVlde4nw" },
-      { id: "m27", title: "ザ・ゴールデン・ヒストリー", year: 2016, era: "2015-2017", tags: ["わちゃわちゃ", "ロケ撮影"], desc: "笑顔とハッピーが溢れる王道応援歌！メンバーがいろんな職業やシチュエーションで人々を元気づける。", highlights: ["多幸感MAXの笑顔の連鎖", "元気をもらえる明るい演出", "ライブで一緒に歌いたくなるサビ"], ytId: "5u7M6ffcRDI" },
-      { id: "m28", title: "境界のペンデュラム", year: 2017, era: "2015-2017", tags: ["カッコいい系", "ストーリー仕立て"], desc: "シリアスなロックサウンドと重厚なストリングスが印象的な一曲。揺れ動く心や運命を描いたドラマティックな映像。", highlights: ["圧倒的な疾走感とロック魂", "シリアスで大人っぽい表情", "印象的な振り子の演出"], ytId: "BD1BkOEhie0" },
-      { id: "m29", title: "BLAST！", year: 2017, era: "2015-2017", tags: ["カッコいい系", "ダンス・定番"], desc: "スポーツをテーマにした疾走感抜群の一曲。アスリートのように全力で挑むメンバーの真剣な姿がカッコいい。", highlights: ["スポーティーで洗練された衣装", "キレのあるダンスパフォーマンス", "背中を押してくれる熱い歌詞"], ytId: "OlJ2IBf_Im8" },
-      { id: "m30", title: "笑一笑 ～シャオイーシャオ！～", year: 2018, era: "2018-2020", tags: ["アニメ・コラボ", "ダンス・定番"], desc: "『映画クレヨンしんちゃん』主題歌。4人体制となって最初のシングルで、チャイナドレス風衣装と笑顔が輝く。", highlights: ["可愛いチャイナドレス風衣装", "クレヨンしんちゃんとのコラボ", "『笑顔が一番』を体現した一曲"], ytId: "CbJx788qTao" },
-      { id: "m31", title: "クローバーとダイヤモンド", year: 2018, era: "2018-2020", tags: ["エモい・感動", "ロケ撮影"], desc: "10周年記念ベストアルバム収録。これまでの軌跡を振り返り、変わらない絆と未来への誓いを歌う名バラード。", highlights: ["10年の歴史を感じる温かい映像", "4人の絆が伝わる優しい表情", "モノノフの涙腺を崩壊させる歌詞"], ytId: "ESGu10M49Zo" },
-      { id: "m32", title: "Re:Story", year: 2018, era: "2018-2020", tags: ["カッコいい系", "ストーリー仕立て"], desc: "5ヶ月連続配信の第1弾。大人びたシティーポップ×ロックのサウンドとクールな映像が新しい魅力を開花。", highlights: ["グッと大人っぽくなった雰囲気", "おしゃれで都会的な映像美", "4人の歌唱力の高さを実感"], ytId: "iALETAS0Xo0" },
-      { id: "m33", title: "あんた飛ばしすぎ!!", year: 2018, era: "2018-2020", tags: ["カッコいい系", "わちゃわちゃ"], desc: "GARLICBOYS提供の超激アツパンクロック！ライブでヘドバン＆大爆発する、ももクロ流の攻めた一曲。", highlights: ["常識をぶち壊すパンクな勢い", "コミカルかつ激しいパフォーマンス", "4人の突き抜けたエネルギー"], ytId: "_WJ072_N12Y" },
-      { id: "m34", title: "天国のでたらめ", year: 2018, era: "2018-2020", tags: ["カッコいい系", "ストーリー仕立て"], desc: "志磨遼平（ドレスコーズ）提供。ミュージカル調で毒っ気と色気がある、異色かつ中毒性の高いアートMV。", highlights: ["独特な世界観と美術センス", "ちょっと妖艶で表現力豊かな表情", "クセになるメロディライン"], ytId: "CNdX3QXBivM" },
-      { id: "m35", title: "GODSPEED", year: 2018, era: "2018-2020", tags: ["エモい・感動", "ロケ撮影"], desc: "大阪国際女子マラソンイメージソング。走る人・頑張るすべての人の背中を力強く押す爽やかな応援歌。", highlights: ["真っ直ぐで力強い歌声", "爽快感あふれる映像トーン", "目標に向かう勇気をもらえる"], ytId: "yle6mFfUpow" },
-      { id: "m36", title: "Sweet Wanderer", year: 2018, era: "2018-2020", tags: ["エモい・感動", "わちゃわちゃ"], desc: "5ヶ月連続配信のラストを飾る極上ウィンターソング。ほっこり温かく、4人の仲の良さが溢れ出す。", highlights: ["冬にぴったりな温かい世界観", "メンバーの柔らかな笑顔", "大人可愛い冬服コーディネート"], ytId: "xhFREReRl6c" },
-      { id: "m37", title: "おどるポンポコリン", year: 2019, era: "2018-2020", tags: ["アニメ・コラボ", "ダンス・定番"], desc: "『ちびまる子ちゃん』OP主題歌。まる子たちとの可愛すぎるコラボと、誰でも一緒に踊れるハッピーなMV。", highlights: ["ちびまる子ちゃん達との夢の共演", "レトロポップな衣装が最高に可愛い", "世代を超えて愛される楽しさ"], ytId: "ovrRdVce9Mc" },
-      { id: "m38", title: "The Diamond Four", year: 2019, era: "2018-2020", tags: ["カッコいい系", "ダンス・定番"], desc: "5thアルバム『MOMOIRO CLOVER Z』の象徴曲。4人の個性と圧倒的なエンターテインメント性が炸裂する。", highlights: ["『4人＝ダイヤモンド』の最強感", "華やかでゴージャスな演出", "成熟したパフォーマンス力"], ytId: "f-mKBpNsuCU" },
-      { id: "m39", title: "STAY GOLD", year: 2019, era: "2018-2020", tags: ["カッコいい系", "エモい・感動"], desc: "ドラマ『チート』主題歌。黄金に輝く衣装とクールなロックサウンドで、いくつになっても輝き続ける強さを歌う。", highlights: ["ゴージャスなゴールドの衣装", "スタイリッシュな映像演出", "前向きで強いメッセージ性"], ytId: "avC2wqz2T4g" },
-      { id: "m40", title: "PLAY!", year: 2020, era: "2018-2020", tags: ["わちゃわちゃ", "ダンス・定番"], desc: "初の視聴者参加型配信ライブテーマ曲。画面の向こうのファンと一緒に遊ぶワクワク感をそのまま映像化。", highlights: ["ゲーム風・ポップな演出が楽しい", "画面越しでも伝わる一体感", "メンバーの無邪気な笑顔"], ytId: "40zYdYskPf4" },
-      { id: "m41", title: "月色Chainon", year: 2021, era: "2021-最新", tags: ["アニメ・コラボ", "カッコいい系"], desc: "劇場版『美少女戦士セーラームーンEternal』主題歌。幻想的な月明かりの下、気品と切なさを美しく表現。", highlights: ["幻想的で美しいライティング", "透明感と気品あふれる衣装", "セーラームーンの世界に溶け込む歌声"], ytId: "i9azzcQGAAg" },
-      { id: "m42", title: "BUTTOBI!", year: 2021, era: "2021-最新", tags: ["わちゃわちゃ", "ダンス・定番"], desc: "コロナ禍でも笑顔でぶっ飛ばそう！という超ハイテンションな応援ソング。見ていて元気が湧き上がる。", highlights: ["とにかく明るくハッピーなエネルギー", "クセになるリズムとダンス", "メンバーの全力パフォーマンス"], ytId: "LLrzBXj4XL4" },
-      { id: "m43", title: "モノクロデッサン -ZZ ver.-", year: 2021, era: "2021-最新", tags: ["エモい・感動", "ダンス・定番"], desc: "名曲の4人体制リアレンジ版。白黒から鮮やかなメンバーカラーへと染まっていく展開に胸が熱くなる。", highlights: ["4人それぞれの色が際立つ演出", "過去の記憶と今がつながるエモさ", "温かく力強い歌声"], ytId: "zeyTKRWbPFI" },
-      { id: "m44", title: "ニッポン笑顔百景 -ZZ ver.-", year: 2021, era: "2021-最新", tags: ["わちゃわちゃ", "ダンス・定番"], desc: "和のテイストとハイテンションな掛け合いが最高な人気曲のZZ版。見ているだけで自然と笑顔になれる！", highlights: ["コミカルで可愛すぎる和風衣装", "息ぴったりの掛け合いとダンス", "圧倒的なハッピー感"], ytId: "3mOky2qe6gw" },
-      { id: "m45", title: "HAND", year: 2022, era: "2021-最新", tags: ["エモい・感動", "ダンス・定番"], desc: "太田胃散CMソング。みんなと手を取り合って明日へ進もうという、温かく優しい手話風ダンスも印象的。", highlights: ["優しさに包まれる温かい映像", "真似したくなる『手』の振り付け", "安心感のある4人のハーモニー"], ytId: "rXzxjn-sN9M" },
-      { id: "m46", title: "MYSTERION", year: 2022, era: "2021-最新", tags: ["カッコいい系", "ストーリー仕立て"], desc: "6thアルバム『祝典』リード曲。壮大な祝祭感とミステリアスな美しさが融合した、映画のようなクオリティ。", highlights: ["芸術作品のような美しい映像美", "荘厳なコーラスとドラマティックな展開", "大人ももクロの真骨頂"], ytId: "f4tBFtkUhzY" },
-      { id: "m47", title: "ショービズ", year: 2022, era: "2021-最新", tags: ["カッコいい系", "ダンス・定番"], desc: "エンターテイナーとしての誇りと華やかさを詰め込んだ、ジャジーでスタイリッシュな一曲。", highlights: ["煌びやかなショータイム感", "余裕と貫禄のあるパフォーマンス", "華やかなドレス・衣装"], ytId: "d70uJq2uZK4" },
-      { id: "m48", title: "なんとなく最低な日々", year: 2022, era: "2021-最新", tags: ["エモい・感動", "ストーリー仕立て"], desc: "アルバム『祝典』収録。落ち込んだ日やうまくいかない日にも寄り添ってくれる、等身大で優しい一曲。", highlights: ["日常に寄り添う共感性の高い歌詞", "自然体なメンバーの表情", "心がすっと軽くなるメロディ"], ytId: "bUDFwiqOr8A" },
-      { id: "m49", title: "走れ！（PLAY ACTIVE）", year: 2022, era: "2021-最新", tags: ["エモい・感動", "ダンス・定番"], desc: "ももクロ屈指のアンセム『走れ！』の特別バージョン。いつでもどこでも背中を押してくれる、ずっと色褪せない名曲。", highlights: ["何度聴いても鳥肌が立つイントロ", "前へ進み続ける力強い姿", "モノノフみんなの心の曲"], ytId: "tCD81ACqUYk" },
-      { id: "m50", title: "MEKIMEKI", year: 2022, era: "2021-最新", tags: ["ダンス・定番", "わちゃわちゃ"], desc: "聴くだけで気分がメキメキ上がっていくポップチューン！キュートな振り付けと明るいエネルギーが満載。", highlights: ["真似したくなるキャッチーな動き", "メンバーの弾ける笑顔", "カラフルでポップな演出"], ytId: "6gGu4k-x9oM" },
-      { id: "m51", title: "Majoram Therapie", year: 2022, era: "2021-最新", tags: ["アニメ・コラボ", "ダンス・定番"], desc: "『アイドルマスター シンデレラガールズ』との夢のコラボ曲。アイドルとしての輝きと可愛さがぎゅっと詰まった名作。", highlights: ["夢のコラボならではのキラキラ感", "華やかでキュートな振り付け", "最高に可愛らしい4人の表情"], ytId: "NbyFj150P1E" },
-      { id: "m52", title: "一味同心", year: 2022, era: "2021-最新", tags: ["エモい・感動", "アニメ・コラボ"], desc: "心をひとつにして歩む絆を力強く歌い上げた、モノノフとのテーマソング。", highlights: ["全員で心を一つにする力強さ", "背中を優しく、かつ強く押す歌詞", "4人の息の合った歌声"], ytId: "Yd2zS38aQ6E" },
-      { id: "m53", title: "いちごいちえ", year: 2023, era: "2021-最新", tags: ["エモい・感動", "わちゃわちゃ"], desc: "結成15周年記念ソング。これまでのすべての出会いに感謝を捧げる、笑顔と涙のハッピーチューン。", highlights: ["15周年のお祝いムード満載", "これまでの歴史への感謝が溢れる", "見ているだけで幸せになれる笑顔"], ytId: "zwxiardGVP4" },
-      { id: "m54", title: "MONONOFU NIPPON feat. 布袋寅泰", year: 2023, era: "2021-最新", tags: ["カッコいい系", "わちゃわちゃ"], desc: "布袋寅泰さんとの最強タッグ！和とロックとフェス感が大爆発する、超豪華でアドレナリン全開のMV。", highlights: ["布袋さんの圧倒的ギター＆共演", "お祭り感MAXのド派手な演出", "モノノフの魂が燃え上がる勢い"], ytId: "JEAG5CULYtw" },
-      { id: "m55", title: "ヒカリミチ", year: 2023, era: "2021-最新", tags: ["エモい・感動", "ストーリー仕立て"], desc: "真っ直ぐに希望へと続く道を歌い上げる、温かくて壮大な一曲。4人の歌声が心に真っ直ぐ届く。", highlights: ["美しい光に包まれた映像", "感情がこもった歌声と表情", "未来への希望を感じるメッセージ"], ytId: "cg0T5v1VGd0" },
-      { id: "m56", title: "誓い未来", year: 2023, era: "2021-最新", tags: ["エモい・感動", "カッコいい系"], desc: "太田胃散CMソング。清廉で美しいメロディと、未来へ向かって真っ直ぐに伸びる4人の歌声が響く。", highlights: ["透明感のある美しい映像", "真っ直ぐに届く力強いメッセージ", "凛とした4人の佇まい"], ytId: "3r_F4Eo325Q" },
-      { id: "m57", title: "Heroes", year: 2024, era: "2021-最新", tags: ["カッコいい系", "アニメ・コラボ"], desc: "7thアルバム『イドラ』リード曲。圧倒的なスケールとロックサウンドで、新時代のももクロを見せつける。", highlights: ["映画のような重厚な世界観", "進化し続ける歌唱と表現力", "迫力満点のパフォーマンス"], ytId: "C97wWVZjWo0" },
-      { id: "m58", title: "レナセールセレナーデ", year: 2024, era: "2021-最新", tags: ["アニメ・コラボ", "カッコいい系"], desc: "『転生したらスライムだった件』OP主題歌。大森元貴（Mrs. GREEN APPLE）プロデュースの華やかで疾走感ある名曲。", highlights: ["大森元貴プロデュースの超名曲", "華やかでスピード感のある映像", "可愛さとカッコよさの完璧な融合"], ytId: "_qxHz8vH5KM" },
-      { id: "m59", title: "やわく恋して ～ずっと僕らでいられますように～", year: 2024, era: "2021-最新", tags: ["アニメ・コラボ", "エモい・感動"], desc: "アニメ『甘神さんちの縁結び』OP主題歌。和のテイストと甘酸っぱい恋心が詰まった、最高に可愛らしいMV。", highlights: ["巫女風・和テイストの可愛い衣装", "キュンとする柔らかな歌声", "アニメの世界観とマッチした演出"], ytId: "V7T_1riesto" },
-      { id: "m60", title: "Event Horizon", year: 2025, era: "2021-最新", tags: ["カッコいい系", "ストーリー仕立て"], desc: "SF的・宇宙的な広がりを感じる最新チューン。洗練されたサウンドとクールな映像美が新しいももクロを見せる。", highlights: ["近未来感あふれるビジュアル", "壮大で引き込まれるサウンド", "進化し続けるパフォーマンス"], ytId: "XN4RSUj15TE" },
-      { id: "m61", title: "ムネモシュネ", year: 2026, era: "2021-最新", tags: ["カッコいい系", "ストーリー仕立て"], desc: "記憶の女神の名を冠した、幻想的でミステリアスな名曲。芸術性の高い映像と美しいメロディに引き込まれる。", highlights: ["幻想的で美しい美術・照明", "大人ならではの深みある表現力", "余韻が長く残る世界観"], ytId: "yrdS158FgbU" }
+    // Firebase設定（推しMV総選挙用: mononofu-mvelection）
+    const firebaseConfig = {
+      apiKey: "AIzaSyAE4UipWJyNKa6iAn0voTLbnoktjT8B6RY",
+      authDomain: "mononofu-mvelection.firebaseapp.com",
+      projectId: "mononofu-mvelection",
+      storageBucket: "mononofu-mvelection.firebasestorage.app",
+      messagingSenderId: "952439573745",
+      appId: "1:952439573745:web:09e81c0a091c55e7e56d50",
+      measurementId: "G-3Q5NPBFPWD"
+    };
+
+    let db = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    } catch (e) {
+      console.error("Firebase初期化エラー:", e);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2500);
+    }
+
+    function setSyncBadge(status) {
+      const badge = document.getElementById("sync-badge");
+      if (!badge) return;
+      if (status === "online") {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]";
+        badge.innerHTML = `<i class="fa-solid fa-circle text-[7px]"></i> リアルタイム同期中`;
+      } else {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-bold text-[10px]";
+        badge.innerHTML = `<i class="fa-solid fa-wifi"></i> ローカル表示`;
+      }
+    }
+
+    // 全61曲のMVマスターデータ
+    const DEFAULT_MVS = [
+      { id: "mv01", title: "ももいろパンチ", year: 2009, tag: "伝説・初期", ytId: "L5w6Q7TeLSE", desc: "すべてはここから始まった記念すべきインディーズ1st！" },
+      { id: "mv02", title: "未来へススメ!", year: 2009, tag: "伝説・初期", ytId: "yOX0u6ns3Zs", desc: "フレッシュなエネルギーが爆発する初期の名曲MV。" },
+      { id: "mv03", title: "行くぜっ！怪盗少女", year: 2010, tag: "伝説・初期", ytId: "u7z9M0vFPbI", desc: "エビ反りジャンプとメンバーカラーが象徴的な代表作。" },
+      { id: "mv04", title: "ピンキージョーンズ", year: 2010, tag: "わちゃわちゃ・面白い", ytId: "qVn3_qeIrBA", desc: "めまぐるしい展開と衣装チェンジが楽しい！" },
+      { id: "mv05", title: "ミライボウル", year: 2011, tag: "ダンス・衣装", ytId: "KUoy582ePlQ", desc: "レトロでポップな世界観とカラフルなセットが魅力。" },
+      { id: "mv06", title: "Chai Maxx", year: 2011, tag: "わちゃわちゃ・面白い", ytId: "kI429sOiQ3w", desc: "クセになるダンスと勢いが最高の定番曲。" },
+      { id: "mv07", title: "Z伝説 ～終わりなき革命～", year: 2011, tag: "わちゃわちゃ・面白い", ytId: "oCRlKdMnPLI", desc: "戦隊ヒーロー風の世界観と熱いセリフが伝説級。" },
+      { id: "mv08", title: "D'の純情", year: 2011, tag: "カッコいい系", ytId: "UVKHgXoqyuc", desc: "シリアスな表情と鋭いダンスが光る一曲。" },
+      { id: "mv09", title: "労働讃歌", year: 2011, tag: "わちゃわちゃ・面白い", ytId: "GDhFNdmVR5U", desc: "スーツ姿と働く人々を応援するユニークな演出。" },
+      { id: "mv10", title: "サンタさん", year: 2011, tag: "わちゃわちゃ・面白い", ytId: "LwMuHy8t_Vk", desc: "れにちゃんのマジックショーなど見どころ満載！" },
+      { id: "mv11", title: "猛烈宇宙交響曲・第七楽章「無限の愛」", year: 2012, tag: "カッコいい系", ytId: "TIokp4MonxE", desc: "壮大な宇宙観と圧巻の映像美。" },
+      { id: "mv12", title: "Z女戦争", year: 2012, tag: "エモい・感動", ytId: "-72Lje6nwg0", desc: "学園とSFが交差するストーリー性抜群のMV。" },
+      { id: "mv13", title: "PUSH", year: 2012, tag: "わちゃわちゃ・面白い", ytId: "5degcfbioz4", desc: "元気いっぱいの応援歌MV。" },
+      { id: "mv14", title: "サラバ、愛しき悲しみたちよ", year: 2012, tag: "カッコいい系", ytId: "OWSbfCPkTBk", desc: "天使と悪魔の対比が芸術的な名作MV。" },
+      { id: "mv15", title: "Neo STARGATE", year: 2013, tag: "カッコいい系", ytId: "tiX22vnR-SU", desc: "近未来的なメイクとダンスで新境地を開いた作品。" },
+      { id: "mv16", title: "BIRTH Ø BIRTH", year: 2013, tag: "カッコいい系", ytId: "TddL31RBOZo", desc: "白と黒の世界で魅せる圧巻のパフォーマンス。" },
+      { id: "mv17", title: "GOUNN", year: 2013, tag: "カッコいい系", ytId: "XlbrTlhX_Ww", desc: "幻想的な光と影、仏教的世界観が圧巻。" },
+      { id: "mv18", title: "泣いてもいいんだよ", year: 2014, tag: "エモい・感動", ytId: "TC1Q7DuNKfw", desc: "涙を肯定してくれる力強いメッセージが胸に刺さる。" },
+      { id: "mv19", title: "MOON PRIDE", year: 2014, tag: "ダンス・衣装", ytId: "c0Va228UhRs", desc: "セーラームーンとのコラボが美しい映像作品。" },
+      { id: "mv20", title: "夢の浮世に咲いてみな", year: 2015, tag: "カッコいい系", ytId: "ivJZljEostE", desc: "KISSとの奇跡のコラボ！和ロック全開のド迫力MV。" },
+      { id: "mv21", title: "青春賦", year: 2015, tag: "エモい・感動", ytId: "Ns05Cyj2v2s", desc: "制服姿と桜が切なくも温かい青春ソング。" },
+      { id: "mv22", title: "『Z』の誓い", year: 2015, tag: "カッコいい系", ytId: "xYYhAryLnHY", desc: "ドラゴンボールコラボの熱いバトル演出。" },
+      { id: "mv23", title: "WE ARE BORN", year: 2016, tag: "カッコいい系", ytId: "XCoV61JBYwM", desc: "誕生と進化をテーマにしたアーティスティックな映像。" },
+      { id: "mv24", title: "DECORATION", year: 2016, tag: "ダンス・衣装", ytId: "thvKefEov3w", desc: "カラフルでモードな衣装が次々変わるおしゃれMV。" },
+      { id: "mv25", title: "マホロバケーション", year: 2016, tag: "わちゃわちゃ・面白い", ytId: "JPKX9gsZhi8", desc: "お祭り感とファンキーなノリが最高に楽しい！" },
+      { id: "mv26", title: "白金の夜明け", year: 2016, tag: "エモい・感動", ytId: "oIMNVlde4nw", desc: "夜明けの光とともに心に沁みる感動の一曲。" },
+      { id: "mv27", title: "ザ・ゴールデン・ヒストリー", year: 2016, tag: "エモい・感動", ytId: "5u7M6ffcRDI", desc: "街中で笑顔を届ける多幸感あふれるMV。" },
+      { id: "mv28", title: "境界のペンデュラム", year: 2017, tag: "カッコいい系", ytId: "BD1BkOEhie0", desc: "鋭い眼差しとクールな世界観が光る。" },
+      { id: "mv29", title: "BLAST！", year: 2017, tag: "カッコいい系", ytId: "OlJ2IBf_Im8", desc: "スポーツテーマの熱い応援歌！" },
+      { id: "mv30", title: "笑―笑～シャオイーシャオ～", year: 2018, tag: "わちゃわちゃ・面白い", ytId: "CbJx788qTao", desc: "クレヨンしんちゃんコラボで笑顔になれる。" },
+      { id: "mv31", title: "クローバーとダイヤモンド", year: 2018, tag: "エモい・感動", ytId: "ESGu10M49Zo", desc: "10周年の歩みを感じる温かな名作。" },
+      { id: "mv32", title: "Re:Story", year: 2018, tag: "エモい・感動", ytId: "iALETAS0Xo0", desc: "新しい物語の始まりを告げる爽やかなMV。" },
+      { id: "mv33", title: "あんた飛ばしすぎ！！", year: 2018, tag: "わちゃわちゃ・面白い", ytId: "_WJ072_N12Y", desc: "ガーリックボーイズ提供のパンクで破天荒な映像。" },
+      { id: "mv34", title: "天国のでたらめ", year: 2018, tag: "カッコいい系", ytId: "CNdX3QXBivM", desc: "大人っぽくミステリアスな雰囲気がたまらない。" },
+      { id: "mv35", title: "GODSPEED", year: 2018, tag: "カッコいい系", ytId: "yle6mFfUpow", desc: "疾走感あふれるメッセージソング。" },
+      { id: "mv36", title: "Sweet Wanderer", year: 2018, tag: "エモい・感動", ytId: "xhFREReRl6c", desc: "冬の温かさと大人の魅力が詰まったMV。" },
+      { id: "mv37", title: "おどるポンポコリン", year: 2019, tag: "わちゃわちゃ・面白い", ytId: "ovrRdVce9Mc", desc: "ポップで可愛いちびまる子ちゃんコラボ！" },
+      { id: "mv38", title: "The Diamond Four", year: 2019, tag: "カッコいい系", ytId: "f-mKBpNsuCU", desc: "4人の結束と輝きがダイレクトに伝わる。" },
+      { id: "mv39", title: "stay gold", year: 2019, tag: "カッコいい系", ytId: "avC2wqz2T4g", desc: "ドラマチックな展開と疾走するロックサウンド。" },
+      { id: "mv40", title: "PLAY!", year: 2020, tag: "ダンス・衣装", ytId: "40zYdYskPf4", desc: "カラフルなグラフィックと遊び心が満載！" },
+      { id: "mv41", title: "月色Chainon", year: 2021, tag: "ダンス・衣装", ytId: "i9azzcQGAAg", desc: "月光のような幻想美にうっとりする。" },
+      { id: "mv42", title: "BUTTOBI!", year: 2021, tag: "わちゃわちゃ・面白い", ytId: "LLrzBXj4XL4", desc: "スピード感と元気で嫌なことも吹き飛ぶ！" },
+      { id: "mv43", title: "モノクロデッサン", year: 2021, tag: "エモい・感動", ytId: "zeyTKRWbPFI", desc: "メンバーカラーへの愛があふれる名曲。" },
+      { id: "mv44", title: "ニッポン笑顔百景", year: 2021, tag: "わちゃわちゃ・面白い", ytId: "3mOky2qe6gw", desc: "和の華やかさと笑顔が広がる一曲。" },
+      { id: "mv45", title: "HAND", year: 2022, tag: "エモい・感動", ytId: "rXzxjn-sN9M", desc: "手を取り合う温かさが伝わる優しいMV。" },
+      { id: "mv46", title: "MYSTERION", year: 2022, tag: "カッコいい系", ytId: "f4tBFtkUhzY", desc: "ダークでスタイリッシュな映像美。" },
+      { id: "mv47", title: "ショービズ", year: 2022, tag: "カッコいい系", ytId: "d70uJq2uZK4", desc: "映画のワンシーンのような洗練された空気感。" },
+      { id: "mv48", title: "なんとなく最低な日々", year: 2022, tag: "エモい・感動", ytId: "bUDFwiqOr8A", desc: "等身大の感情に寄り添ってくれる名作。" },
+      { id: "mv49", title: "走れ！", year: 2010, tag: "エモい・感動", ytId: "tCD81ACqUYk", desc: "モノノフの永遠のアンセム！" },
+      { id: "mv50", title: "MEKIMEKI", year: 2022, tag: "ダンス・衣装", ytId: "6gGu4k-x9oM", desc: "ポップでキュートなダンスがクセになる。" },
+      { id: "mv51", title: "Majoram Therapie", year: 2022, tag: "ダンス・衣装", ytId: "NbyFj150P1E", desc: "幻想的な森と可憐な衣装が美しい。" },
+      { id: "mv52", title: "一味同心", year: 2022, tag: "エモい・感動", ytId: "Yd2zS38aQ6E", desc: "マー君への愛と一体感が胸を打つ。" },
+      { id: "mv53", title: "いちごいちえ", year: 2023, tag: "エモい・感動", ytId: "zwxiardGVP4", desc: "15周年の感謝と絆が詰まった感動作。" },
+      { id: "mv54", title: "MONONOFU NIPPON feat. 布袋寅泰", year: 2023, tag: "カッコいい系", ytId: "JEAG5CULYtw", desc: "布袋さんのギターと和ロックが融合した超豪華MV！" },
+      { id: "mv55", title: "ヒカリミチ", year: 2023, tag: "エモい・感動", ytId: "cg0T5v1VGd0", desc: "15周年の先へ続く希望の光。" },
+      { id: "mv56", title: "誓い未来", year: 2023, tag: "エモい・感動", ytId: "3r_F4Eo325Q", desc: "未来への誓いを力強く歌い上げる。" },
+      { id: "mv57", title: "Heroes", year: 2024, tag: "カッコいい系", ytId: "C97wWVZjWo0", desc: "ヒーローのように背中を押してくれる一曲。" },
+      { id: "mv58", title: "レナセールセレナーデ", year: 2024, tag: "わちゃわちゃ・面白い", ytId: "_qxHz8vH5KM", desc: "転スラコラボの壮大でハッピーな世界！" },
+      { id: "mv59", title: "やわく恋して～ずっと僕らでいられますように～", year: 2024, tag: "エモい・感動", ytId: "V7T_1riesto", desc: "甘酸っぱく優しい恋のストーリー。" },
+      { id: "mv60", title: "Event Horizon", year: 2025, tag: "カッコいい系", ytId: "XN4RSUj15TE", desc: "最先端のSF感と圧倒的な存在感！" },
+      { id: "mv61", title: "ムネモシュネ", year: 2025, tag: "エモい・感動", ytId: "yrdS158FgbU", desc: "記憶と未来をつなぐ美しい最新MV。" }
     ];
 
-    const STORAGE_KEY_MVS = "momoclo_mv_election_data_v7";
-    const STORAGE_KEY_LOGS = "momoclo_mv_election_logs_v7";
+    const STORAGE_KEY_MVS = "momoclo_mv_election_data_v3";
+    const STORAGE_KEY_LOGS = "momoclo_mv_election_logs_v3";
 
     let mvs = [];
     let voteLogs = [];
     let currentPair = [null, null];
-    let currentArchiveEra = "all";
+    let hasInitializedBattle = false;
+
+    function buildDefaultMvs() {
+      return DEFAULT_MVS.map(m => ({
+        ...m,
+        rating: 1500,
+        wins: 0,
+        losses: 0,
+        comments: []
+      }));
+    }
 
     function init() {
-      const savedMvs = localStorage.getItem(STORAGE_KEY_MVS);
-      if (savedMvs) {
-        mvs = JSON.parse(savedMvs);
-      } else {
-        mvs = INITIAL_MVS.map(m => ({ ...m, rating: 1500, wins: 0, losses: 0, comments: [] }));
-        saveData();
-      }
+      const saved = localStorage.getItem(STORAGE_KEY_MVS);
+      mvs = saved ? JSON.parse(saved) : buildDefaultMvs();
+
       const savedLogs = localStorage.getItem(STORAGE_KEY_LOGS);
       if (savedLogs) voteLogs = JSON.parse(savedLogs);
 
-      document.getElementById("total-count").textContent = mvs.length;
+      updateCounters();
       renderLogs();
       nextBattle();
+      hasInitializedBattle = true;
       renderRanking();
       renderArchive();
+
+      // Firestoreから全MVのリアルタイム同期を開始
+      if (db) {
+        db.collection("mvs").onSnapshot(
+          (snapshot) => {
+            setSyncBadge("online");
+            if (snapshot.empty) {
+              // 初回のみ全61曲をFirestoreへ一括登録
+              const batch = db.batch();
+              const defaults = buildDefaultMvs();
+              defaults.forEach(m => {
+                batch.set(db.collection("mvs").doc(m.id), m);
+              });
+              batch.commit().catch(err => console.error("初期登録エラー:", err));
+              return;
+            }
+            const remoteMvs = [];
+            snapshot.forEach(doc => {
+              remoteMvs.push({ id: doc.id, ...doc.data() });
+            });
+            mvs = remoteMvs;
+            localStorage.setItem(STORAGE_KEY_MVS, JSON.stringify(mvs));
+            updateCounters();
+            renderRanking();
+            renderArchive();
+            if (!hasInitializedBattle) {
+              nextBattle();
+              hasInitializedBattle = true;
+            }
+          },
+          (error) => {
+            console.error("Firestore同期エラー:", error);
+            setSyncBadge("offline");
+          }
+        );
+      } else {
+        setSyncBadge("offline");
+      }
+    }
+
+    function saveMvToCloud(mv) {
+      if (!db || !mv || !mv.id) return;
+      db.collection("mvs").doc(mv.id).set(mv, { merge: true })
+        .catch(err => console.error("Firestore保存エラー:", err));
+    }
+
+    function updateCounters() {
+      document.getElementById("total-count").textContent = mvs.length;
+      document.getElementById("header-count").textContent = mvs.length;
     }
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY_MVS, JSON.stringify(mvs));
       localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(voteLogs));
-      document.getElementById("total-count").textContent = mvs.length;
+      updateCounters();
     }
 
     function switchTab(tab) {
@@ -388,6 +476,17 @@
       if (tab === "archive") renderArchive();
     }
 
+    function getThumbUrl(mv) {
+      if (mv.ytId) return `https://img.youtube.com/vi/${mv.ytId}/hqdefault.jpg`;
+      return `https://placehold.co/480x360/ff2b7d/ffffff?text=${encodeURIComponent(mv.title)}`;
+    }
+
+    function getYoutubeUrl(mv) {
+      return mv.ytId
+        ? `https://www.youtube.com/watch?v=${mv.ytId}`
+        : `https://www.youtube.com/results?search_query=ももいろクローバーZ+${encodeURIComponent(mv.title)}+MV`;
+    }
+
     function nextBattle() {
       if (mvs.length < 2) return;
       const idx1 = Math.floor(Math.random() * mvs.length);
@@ -397,31 +496,25 @@
       renderBattleArena();
     }
 
-    function getThumbHtml(mv, heightClass = "h-28 sm:h-44") {
-      if (mv.ytId) {
-        return `<img src="https://img.youtube.com/vi/${mv.ytId}/hqdefault.jpg" alt="${mv.title}" class="w-full ${heightClass} object-cover rounded-lg sm:rounded-xl mb-2 sm:mb-3 shadow-sm">`;
-      }
-      return `<div class="w-full ${heightClass} rounded-lg sm:rounded-xl mb-2 sm:mb-3 momoclo-gradient flex items-center justify-center text-white font-extrabold text-xs sm:text-lg p-2 sm:p-3 text-center shadow-inner">${mv.title}</div>`;
-    }
-
     function renderBattleArena() {
       const arena = document.getElementById("battle-arena");
       arena.innerHTML = currentPair.map((mv, i) => {
         const opp = currentPair[1 - i];
         return `
           <div onclick="voteBattle('${mv.id}', '${opp.id}')" class="battle-card min-w-0 cursor-pointer bg-gradient-to-b from-white to-pink-50/40 border-2 border-gray-200 rounded-xl sm:rounded-2xl p-2 sm:p-4 shadow-sm transition flex flex-col justify-between">
-            <div class="min-w-0">
-              ${getThumbHtml(mv, "h-24 sm:h-44")}
-              <div class="flex flex-wrap gap-1 justify-center mb-1.5 sm:mb-2">
-                <span class="text-[10px] sm:text-xs font-bold bg-yellow-100 text-yellow-800 px-1.5 sm:px-2 py-0.5 rounded-full">${mv.year}年</span>
-                ${mv.tags.slice(0, 1).map(t => `<span class="text-[10px] sm:text-xs bg-purple-100 text-purple-700 px-1.5 sm:px-2 py-0.5 rounded-full">#${t}</span>`).join("")}
+            <div>
+              <div class="w-full aspect-video rounded-lg sm:rounded-xl overflow-hidden bg-gray-100 mb-2 sm:mb-3 shadow-inner">
+                <img src="${getThumbUrl(mv)}" alt="${mv.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/480x270/ff2b7d/ffffff?text=MV'">
               </div>
-              <h3 class="text-xs sm:text-lg font-extrabold text-gray-800 mb-1 leading-snug line-clamp-2 break-words">${mv.title}</h3>
-              <p class="hidden sm:block text-xs text-gray-600 line-clamp-2 mb-3">${mv.desc}</p>
+              <div class="flex flex-wrap items-center justify-center gap-1 mb-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-yellow-100 text-amber-800 text-[10px] font-bold">${mv.year}年</span>
+                <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold">#${mv.tag}</span>
+              </div>
+              <h3 class="text-xs sm:text-base font-extrabold text-gray-800 leading-snug line-clamp-2 mb-1">${mv.title}</h3>
             </div>
-            <div class="mt-2 flex flex-col sm:flex-row items-center justify-between gap-1 pt-2 border-t border-gray-100">
-              <span class="text-[10px] sm:text-xs font-bold text-gray-500">レート: ${Math.round(mv.rating)}</span>
-              <button type="button" onclick="event.stopPropagation(); openDetailModal('${mv.id}')" class="text-[10px] sm:text-xs text-pink-600 font-bold hover:underline">📖 振り返り</button>
+            <div class="mt-2 pt-2 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-1 text-[10px] sm:text-xs">
+              <span class="font-bold text-gray-500">レート: ${Math.round(mv.rating)}</span>
+              <button type="button" onclick="event.stopPropagation(); openDetailModal('${mv.id}')" class="text-pink-600 font-bold hover:underline">📖 振り返り</button>
             </div>
           </div>
         `;
@@ -434,14 +527,19 @@
       const K = 32;
       const expectedWin = 1 / (1 + Math.pow(10, (loser.rating - winner.rating) / 400));
       const expectedLose = 1 / (1 + Math.pow(10, (winner.rating - loser.rating) / 400));
+
       winner.rating += K * (1 - expectedWin);
       loser.rating += K * (0 - expectedLose);
       winner.wins += 1;
       loser.losses += 1;
+
       const now = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
       voteLogs.unshift(`[${now}] 🏆 <strong>${winner.title}</strong> が「${loser.title}」に勝利！`);
       if (voteLogs.length > 20) voteLogs.pop();
+
       saveData();
+      saveMvToCloud(winner);
+      saveMvToCloud(loser);
       renderLogs();
       nextBattle();
     }
@@ -452,145 +550,120 @@
       ul.innerHTML = voteLogs.map(log => `<li>${log}</li>`).join("");
     }
 
+    function matchEra(year, era) {
+      if (era === "all") return true;
+      const [min, max] = era.split("-").map(Number);
+      return year >= min && year <= max;
+    }
+
     function renderRanking() {
-      const eraFilter = document.getElementById("rank-era-filter").value;
-      const tagFilter = document.getElementById("rank-tag-filter").value;
-      const filtered = mvs.filter(mv => (eraFilter === "all" || mv.era === eraFilter) && (tagFilter === "all" || mv.tags.includes(tagFilter)));
+      const era = document.getElementById("rank-era").value;
+      const q = document.getElementById("rank-search").value.toLowerCase();
+      const filtered = mvs.filter(m => matchEra(m.year, era) && m.title.toLowerCase().includes(q));
       filtered.sort((a, b) => b.rating - a.rating);
-      document.getElementById("ranking-body").innerHTML = filtered.map((mv, i) => {
-        const total = mv.wins + mv.losses;
-        const winRate = total > 0 ? Math.round((mv.wins / total) * 100) : 0;
+
+      document.getElementById("ranking-body").innerHTML = filtered.map((m, i) => {
+        const total = m.wins + m.losses;
+        const winRate = total > 0 ? Math.round((m.wins / total) * 100) : 0;
         const badge = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1;
         return `
           <tr class="hover:bg-pink-50/40 transition">
-            <td class="py-3 px-4 text-center font-extrabold text-base">${badge}</td>
-            <td class="py-3 px-4">
-              <div class="font-bold text-gray-800 cursor-pointer hover:text-pink-600" onclick="openDetailModal('${mv.id}')">${mv.title}</div>
-              <div class="flex flex-wrap gap-1 mt-1">
-                <span class="text-[10px] bg-yellow-100 text-yellow-800 px-1.5 py-0.5 rounded">${mv.year}年</span>
-                ${mv.tags.map(t => `<span class="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">#${t}</span>`).join("")}
+            <td class="py-3 px-3 text-center font-extrabold text-base">${badge}</td>
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-2.5 cursor-pointer" onclick="openDetailModal('${m.id}')">
+                <img src="${getThumbUrl(m)}" alt="${m.title}" class="w-14 h-9 rounded-md object-cover shrink-0 bg-gray-100 hidden sm:block">
+                <div>
+                  <div class="font-bold text-gray-800 hover:text-pink-600 text-xs sm:text-sm">${m.title}</div>
+                  <div class="text-[10px] text-gray-400">${m.year}年 / #${m.tag}</div>
+                </div>
               </div>
             </td>
-            <td class="py-3 px-4 text-center font-extrabold text-pink-600">${Math.round(mv.rating)}</td>
-            <td class="py-3 px-4 text-center text-xs text-gray-600">${winRate}% (${mv.wins}-${mv.losses})</td>
-            <td class="py-3 px-4 text-center">
-              <button onclick="openDetailModal('${mv.id}')" class="bg-gray-100 hover:bg-pink-100 text-gray-700 text-xs font-bold px-3 py-1 rounded-full">詳細・推し票</button>
+            <td class="py-3 px-3 text-center font-extrabold text-pink-600">${Math.round(m.rating)}</td>
+            <td class="py-3 px-3 text-center text-xs text-gray-600 whitespace-nowrap">${winRate}% (${m.wins}-${m.losses})</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <button onclick="openDetailModal('${m.id}')" class="bg-gray-100 hover:bg-pink-100 text-gray-700 text-[11px] font-bold px-2.5 py-1 rounded-full">詳細</button>
             </td>
           </tr>
         `;
       }).join("");
     }
 
-    function setArchiveEra(era) {
-      currentArchiveEra = era;
-      document.querySelectorAll(".era-pill").forEach(btn => {
-        btn.className = btn.dataset.era === era
-          ? "era-pill px-3 py-1 rounded-full text-xs font-bold bg-pink-500 text-white"
-          : "era-pill px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600";
-      });
-      renderArchive();
-    }
-
     function renderArchive() {
+      const tag = document.getElementById("archive-tag").value;
       const q = document.getElementById("archive-search").value.toLowerCase();
-      const filtered = mvs.filter(mv => (currentArchiveEra === "all" || mv.era === currentArchiveEra) && (mv.title.toLowerCase().includes(q) || mv.desc.toLowerCase().includes(q)));
-      document.getElementById("archive-grid").innerHTML = filtered.map(mv => `
-        <div onclick="openDetailModal('${mv.id}')" class="card-hover cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col justify-between">
+      const filtered = mvs.filter(m =>
+        (tag === "all" || m.tag === tag) &&
+        (m.title.toLowerCase().includes(q) || (m.desc || "").toLowerCase().includes(q))
+      );
+
+      document.getElementById("archive-grid").innerHTML = filtered.map(m => `
+        <div onclick="openDetailModal('${m.id}')" class="card-hover cursor-pointer bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex flex-col justify-between">
           <div>
-            ${getThumbHtml(mv, "h-36")}
-            <div class="flex items-center justify-between text-xs mb-2">
-              <span class="font-bold bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full">${mv.year}年</span>
-              <span class="font-bold text-pink-600">★ ${Math.round(mv.rating)}</span>
+            <div class="w-full aspect-video rounded-xl overflow-hidden bg-gray-100 mb-2.5">
+              <img src="${getThumbUrl(m)}" alt="${m.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/480x270/ff2b7d/ffffff?text=MV'">
             </div>
-            <h3 class="font-extrabold text-gray-800 mb-1">${mv.title}</h3>
-            <p class="text-xs text-gray-600 line-clamp-2 mb-3">${mv.desc}</p>
+            <div class="flex items-center justify-between text-[10px] mb-1">
+              <span class="px-2 py-0.5 rounded-full bg-yellow-100 text-amber-800 font-bold">${m.year}年</span>
+              <span class="font-bold text-pink-600">★ ${Math.round(m.rating)}</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-gray-800 mb-1">${m.title}</h3>
+            ${m.desc ? `<p class="text-xs text-gray-600 line-clamp-2 mb-2">${m.desc}</p>` : ''}
           </div>
-          <div class="flex flex-wrap gap-1 items-center">
-            ${mv.tags.map(t => `<span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">#${t}</span>`).join("")}
-            <span class="text-[10px] text-gray-400 ml-auto">💬 ${mv.comments.length}</span>
+          <div class="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
+            <a href="${getYoutubeUrl(m)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="bg-red-500 hover:bg-red-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">▶ YouTube</a>
+            <span class="text-[10px] text-gray-400">💬 ${(m.comments || []).length}</span>
           </div>
         </div>
       `).join("");
     }
 
     function openDetailModal(id) {
-      const mv = mvs.find(m => m.id === id);
-      if (!mv) return;
-      const watchUrl = mv.ytId
-        ? `https://www.youtube.com/watch?v=${mv.ytId}`
-        : `https://www.youtube.com/results?search_query=ももいろクローバーZ+${encodeURIComponent(mv.title)}+MV`;
+      const m = mvs.find(item => item.id === id);
+      if (!m) return;
+      const comments = m.comments || [];
+
       document.getElementById("detail-content").innerHTML = `
-        ${getThumbHtml(mv, "h-52")}
-        <div class="flex flex-wrap gap-2 mb-2">
-          <span class="text-xs font-bold bg-yellow-100 text-yellow-800 px-2.5 py-0.5 rounded-full">${mv.year}年 / ${mv.era}</span>
-          ${mv.tags.map(t => `<span class="text-xs bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full">#${t}</span>`).join("")}
+        <div class="w-full aspect-video rounded-xl overflow-hidden bg-gray-100 mb-4 shadow">
+          <img src="${getThumbUrl(m)}" alt="${m.title}" class="w-full h-full object-cover">
         </div>
-        <h2 class="text-2xl font-extrabold text-gray-800 mb-3">${mv.title}</h2>
-        <p class="text-sm text-gray-700 bg-pink-50/60 p-3 rounded-xl mb-4">${mv.desc}</p>
-        <h3 class="text-sm font-extrabold text-gray-800 mb-2">✨ ここを見て！見どころポイント</h3>
-        <ul class="list-disc list-inside text-sm text-gray-600 space-y-1 mb-4">
-          ${mv.highlights.map(h => `<li>${h}</li>`).join("")}
-        </ul>
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-yellow-100 text-amber-800 text-xs font-bold">${m.year}年</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 text-xs font-bold">#${m.tag}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 text-xs font-bold">レート: ${Math.round(m.rating)} (${m.wins}勝-${m.losses}敗)</span>
+        </div>
+        <h2 class="text-xl font-extrabold text-gray-900 mb-2">${m.title}</h2>
+        ${m.desc ? `<p class="text-sm text-gray-700 bg-gray-50 p-3 rounded-xl mb-4">${m.desc}</p>` : ''}
         <div class="flex flex-wrap items-center gap-2 mb-5">
-          <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow">▶ YouTubeで観る</a>
-          <button type="button" onclick="copyUrl('${watchUrl}')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold px-3 py-2 rounded-full">📋 URLコピー</button>
-          <button type="button" onclick="directBoost('${mv.id}')" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow">💖 推し票を入れる (+5)</button>
+          <a href="${getYoutubeUrl(m)}" target="_blank" rel="noopener noreferrer" class="inline-block bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow">▶ YouTubeでMVを観る</a>
+          <button type="button" onclick="directBoost('${m.id}')" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow">💖 推し票を入れる (+5)</button>
         </div>
-        <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 mb-5">
-          <h3 class="text-xs font-extrabold text-blue-800 mb-1">🖼️ サムネイル・YouTube URLを編集 / 登録</h3>
-          <p class="text-[11px] text-gray-600 mb-2">YouTubeのURLを貼って保存すると、公式サムネイル画像が自動で表示されます。</p>
-          <form onsubmit="updateYtUrl(event, '${mv.id}')" class="flex flex-wrap sm:flex-nowrap gap-2">
-            <input id="edit-yt-url" type="text" value="${mv.ytId ? 'https://www.youtube.com/watch?v=' + mv.ytId : ''}" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 border rounded-lg px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-400">
-            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow whitespace-nowrap">保存して画像反映</button>
-          </form>
-        </div>
+
         <div class="border-t pt-4">
-          <h3 class="text-sm font-extrabold text-gray-800 mb-2">💬 みんなの思い出・推しコメント (${mv.comments.length})</h3>
-          <form onsubmit="addComment(event, '${mv.id}')" class="flex gap-2 mb-3">
-            <input id="comment-input" required type="text" placeholder="ここが好き！思い出などひとこと..." class="flex-1 border rounded-full px-3 py-1.5 text-sm">
+          <h3 class="text-sm font-extrabold text-gray-800 mb-2">💬 みんなの思い出・コメント (${comments.length})</h3>
+          <form onsubmit="addComment(event, '${m.id}')" class="flex gap-2 mb-3">
+            <input id="comment-input" required type="text" placeholder="好きなシーンや思い出などひとこと..." class="flex-1 border rounded-full px-3 py-1.5 text-sm">
             <button type="submit" class="bg-gray-800 text-white text-xs font-bold px-4 py-1.5 rounded-full">投稿</button>
           </form>
           <ul class="space-y-2 max-h-40 overflow-y-auto text-sm">
-            ${mv.comments.length === 0 ? `<li class="text-xs text-gray-400">まだコメントがありません。最初の推しポイントを書こう！</li>` : mv.comments.map(c => `<li class="bg-gray-50 px-3 py-2 rounded-xl text-gray-700 text-xs">${c}</li>`).join("")}
+            ${comments.length === 0 ? `<li class="text-xs text-gray-400">まだコメントがありません。最初の推しポイントを書こう！</li>` : comments.map(c => `<li class="bg-gray-50 px-3 py-2 rounded-xl text-gray-700 text-xs">${c}</li>`).join("")}
           </ul>
         </div>
       `;
+
       document.getElementById("detail-modal").classList.remove("hidden");
       document.getElementById("detail-modal").classList.add("flex");
     }
 
-    function updateYtUrl(e, id) {
-      e.preventDefault();
-      const input = document.getElementById("edit-yt-url").value.trim();
-      const mv = mvs.find(m => m.id === id);
-      if (!mv) return;
-      const ytId = extractYtId(input);
-      if (input && !ytId) {
-        alert("有効なYouTubeのURLを入力してください（例：https://www.youtube.com/watch?v=... や https://youtu.be/...）");
-        return;
-      }
-      mv.ytId = ytId;
-      saveData();
-      openDetailModal(id);
-      renderBattleArena();
-      renderArchive();
-      renderRanking();
-    }
-
-    function copyUrl(url) {
-      navigator.clipboard.writeText(url).then(() => {
-        alert("URLをコピーしました！ブラウザのアドレスバーに貼り付けて開けます。");
-      });
-    }
-
     function directBoost(id) {
-      const mv = mvs.find(m => m.id === id);
-      if (!mv) return;
-      mv.rating += 5;
-      mv.wins += 1;
+      const m = mvs.find(item => item.id === id);
+      if (!m) return;
+      m.rating += 5;
+      m.wins += 1;
       saveData();
+      saveMvToCloud(m);
       openDetailModal(id);
       renderRanking();
+      showToast(`「${m.title}」に推し票を入れました！`);
     }
 
     function addComment(e, id) {
@@ -598,10 +671,13 @@
       const input = document.getElementById("comment-input");
       const text = input.value.trim();
       if (!text) return;
-      const mv = mvs.find(m => m.id === id);
-      mv.comments.unshift(text);
+      const m = mvs.find(item => item.id === id);
+      if (!m.comments) m.comments = [];
+      m.comments.unshift(text);
       saveData();
+      saveMvToCloud(m);
       openDetailModal(id);
+      showToast("コメントを投稿しました！");
     }
 
     function openAddModal() {
@@ -620,29 +696,35 @@
       return m ? m[1] : "";
     }
 
-    function addNewMV(e) {
+    function addNewMv(e) {
       e.preventDefault();
       const title = document.getElementById("new-title").value.trim();
-      const year = parseInt(document.getElementById("new-year").value, 10);
-      const era = document.getElementById("new-era").value;
+      const year = Number(document.getElementById("new-year").value) || 2026;
+      const tag = document.getElementById("new-tag").value;
       const ytId = extractYtId(document.getElementById("new-url").value.trim());
-      const tags = document.getElementById("new-tags").value.split(",").map(s => s.trim()).filter(Boolean);
-      const desc = document.getElementById("new-desc").value.trim() || "モノノフおすすめのMV！";
-      const highlights = document.getElementById("new-highlights").value.split("\n").map(s => s.trim()).filter(Boolean);
-      mvs.push({
-        id: "m_custom_" + Date.now(),
-        title, year, era,
-        tags: tags.length ? tags : ["ダンス・定番"],
+      const desc = document.getElementById("new-desc").value.trim();
+
+      const newMv = {
+        id: "mv_custom_" + Date.now(),
+        title,
+        year,
+        tag,
+        ytId,
         desc,
-        highlights: highlights.length ? highlights : ["メンバーの最高のパフォーマンス！"],
-        ytId, rating: 1500, wins: 0, losses: 0, comments: []
-      });
+        rating: 1500,
+        wins: 0,
+        losses: 0,
+        comments: []
+      };
+      mvs.push(newMv);
+
       saveData();
+      saveMvToCloud(newMv);
       closeModal("add-modal");
       e.target.reset();
       renderRanking();
       renderArchive();
-      alert(`「${title}」を総選挙＆図鑑に追加しました！`);
+      showToast(`「${title}」を推しMV総選挙に追加しました！`);
     }
 
     init();
