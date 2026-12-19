@@ -863,37 +863,112 @@
             }
         }
 
+    　　 // ==========================================
+        // おみくじデータ＆ロジック（全182曲対応！）
         // ==========================================
-        // おみくじデータ＆ロジック
-        // ==========================================
-        const OMIKUJI_SONGS = [
+        const SPECIAL_OMIKUJI_SONGS = [
             { title: "行くぜっ！怪盗少女", mood: "hype", fortune: "超大吉", color: "赤（百田夏菜子）", colorClass: "from-momoRed to-rose-400", action: "思い切りジャンプしてスタート！", msg: "今日は勢いが味方する日！迷っていたらまずは飛び込んでみよう！" },
             { title: "走れ！", mood: "emo", fortune: "大吉", color: "ピンク（佐々木彩夏）", colorClass: "from-momoPink to-pink-400", action: "お気に入りのプレイリストで通勤・通学", msg: "心がちょっと揺れる日でも、その気持ちごと前に進んで大丈夫。" },
             { title: "労働讃歌", mood: "hype", fortune: "吉", color: "黄（玉井詩織）", colorClass: "from-momoYellow to-amber-400", action: "頑張った自分にご褒美スイーツ！", msg: "今日の努力はしっかり未来につながるよ。リズムに乗って乗り切ろう！" },
             { title: "ツヨクツヨク", mood: "cheer", fortune: "大吉", color: "紫（高城れに）", colorClass: "from-momoPurple to-indigo-400", action: "深呼吸して胸を張る", msg: "昨日の自分より少しだけ強くなれる日。あなたのペースでOK！" },
-            { title: "MONONOFU NIPPON feat.布袋寅泰", mood: "hype", fortune: "超大吉", color: "箱推し4色", colorClass: "from-momoRed via-momoYellow to-momoPurple", action: "推しグッズを1つ身につけて出かける", msg: "テンション最高潮！楽しいことが次々舞い込みそうな予感！" },
+            { title: "MONONOFU NIPPON feat. 布袋寅泰", mood: "hype", fortune: "超大吉", color: "箱推し4色", colorClass: "from-momoRed via-momoYellow to-momoPurple", action: "推しグッズを1つ身につけて出かける", msg: "テンション最高潮！楽しいことが次々舞い込みそうな予感！" },
             { title: "泣いてもいいんだよ", mood: "emo", fortune: "中吉", color: "赤（百田夏菜子）", colorClass: "from-momoRed to-momoPink", action: "今日はゆっくり休んで早めに寝る", msg: "無理して笑わなくて大丈夫。弱音を吐いたら、また明日歩き出せるよ。" },
             { title: "仮想ディストピア", mood: "hype", fortune: "大吉", color: "紫（高城れに）", colorClass: "from-momoPurple to-momoPink", action: "新しいアイデアをメモに書き出す", msg: "ちょっとしたひらめきが大当たりしそう！直感を信じてみて。" },
             { title: "サラバ、愛しき悲しみたちよ", mood: "cheer", fortune: "大吉", color: "黄（玉井詩織）", colorClass: "from-amber-400 to-momoRed", action: "嫌なことは全部書き出してポイッ", msg: "モヤモヤを手放すベストタイミング！心がスッと軽くなるよ。" },
             { title: "クローバーとダイヤモンド", mood: "emo", fortune: "大吉", color: "箱推し4色", colorClass: "from-momoPink to-momoPurple", action: "身近な人に「ありがとう」を伝える", msg: "何気ない日常の中に、宝石みたいな瞬間が隠れている日。" },
-            { title: "笑一笑 〜シャオイーシャオ！〜", mood: "cheer", fortune: "超大吉", color: "ピンク（佐々木彩夏）", colorClass: "from-momoPink to-momoYellow", action: "鏡の前でニッコリ笑顔！", msg: "笑う門には福来る！あなたの笑顔が周りまでハッピーにする日。" },
-                        // --- 追加：🔥 テンション上げたい ---
-            { title: "ココ☆ナツ", mood: "hype", fortune: "大吉", color: "ピンク", bgClass: "bg-pink-500", message: "難しいことは忘れて「コココココ！」で最高に弾けよう！", action: "全力でココ☆ナツダンス！" },
-            { title: "ワニとシャンプー", mood: "hype", fortune: "中吉", color: "赤", bgClass: "bg-red-500", message: "忙しい日こそ勢いで乗り切れる！扇子のように心を回そう。", action: "タスクを1つだけ速攻で片付ける！" },
-            { title: "ツヨクツヨク", mood: "hype", fortune: "大吉", color: "黄", bgClass: "bg-yellow-400", message: "今日のあなたは最強モード！タオルを回す勢いでGO！", action: "好きな飲み物で気合いを入れる！" },
-            { title: "あんた飛ばしすぎ！！", mood: "hype", fortune: "吉", color: "紫", bgClass: "bg-purple-500", message: "ブレーキなんていらない日。周りの目を気にせず突き進もう！", action: "いつもより少しテンポ速めで歩く！" },
-
-            // --- 追加：✨ 元気・励まし ---
-            { title: "コノウタ", mood: "cheer", fortune: "中吉", color: "ピンク", bgClass: "bg-pink-500", message: "あなたの一歩はちゃんと誰かの力になっているよ。", action: "大切な人に短いお礼を送る！" },
-            { title: "ザ・ゴールデン・ヒストリー", mood: "cheer", fortune: "大吉", color: "赤", bgClass: "bg-red-500", message: "何気ない今日も、あとから振り返れば黄金の歴史になる！", action: "今日の楽しかったことを1つメモする！" },
-            { title: "Heroes", mood: "cheer", fortune: "吉", color: "紫", bgClass: "bg-purple-500", message: "誰の中にもヒーローはいる。今日の主役はあなたです！", action: "背筋をピンと伸ばして深呼吸する！" },
-
-            // --- 追加：💧 エモい・泣ける ---
-            { title: "モノクロデッサン", mood: "emo", fortune: "大吉", color: "紫", bgClass: "bg-purple-500", message: "いろんな色が重なるから、毎日はもっと鮮やかになるよ。", action: "推し色のアイテムを身につける！" },
-            { title: "灰とダイヤモンド", mood: "emo", fortune: "中吉", color: "赤", bgClass: "bg-red-500", message: "迷いや葛藤も、いつか輝く原石に変わる大切な時間。", action: "夜にゆっくり好きな曲を聴く！" },
-            { title: "白い風", mood: "emo", fortune: "大吉", color: "ピンク", bgClass: "bg-pink-500", message: "冬の空気のように澄んだ気持ちで、自分自身をいたわってね。", action: "温かい飲み物でホッと一息つく！" },
-            { title: "今宵、ライブの下で", mood: "emo", fortune: "吉", color: "黄", bgClass: "bg-yellow-400", message: "離れていても、同じ空と音楽でみんな繋がっているよ。", action: "お気に入りのライブ映像を1曲観る！" },
+            { title: "笑―笑～シャオイーシャオ～", mood: "cheer", fortune: "超大吉", color: "ピンク（佐々木彩夏）", colorClass: "from-momoPink to-momoYellow", action: "鏡の前でニッコリ笑顔！", msg: "笑う門には福来る！あなたの笑顔が周りまでハッピーにする日。" },
+            { title: "ココ☆ナツ", mood: "hype", fortune: "大吉", color: "ピンク（佐々木彩夏）", colorClass: "from-momoPink to-pink-400", action: "全力でココ☆ナツダンス！", msg: "難しいことは忘れて「コココココ！」で最高に弾けよう！" },
+            { title: "ワニとシャンプー", mood: "hype", fortune: "中吉", color: "赤（百田夏菜子）", colorClass: "from-momoRed to-rose-400", action: "タスクを1つだけ速攻で片付ける！", msg: "忙しい日こそ勢いで乗り切れる！扇子のように心を回そう。" },
+            { title: "あんた飛ばしすぎ！！", mood: "hype", fortune: "吉", color: "紫（高城れに）", colorClass: "from-momoPurple to-indigo-400", action: "いつもより少しテンポ速めで歩く！", msg: "ブレーキなんていらない日。周りの目を気にせず突き進もう！" },
+            { title: "コノウタ", mood: "cheer", fortune: "中吉", color: "ピンク（佐々木彩夏）", colorClass: "from-momoPink to-pink-400", action: "大切な人に短いお礼を送る！", msg: "あなたの一歩はちゃんと誰かの力になっているよ。" },
+            { title: "ザ・ゴールデン・ヒストリー", mood: "cheer", fortune: "大吉", color: "赤（百田夏菜子）", colorClass: "from-momoRed to-rose-400", action: "今日の楽しかったことを1つメモする！", msg: "何気ない今日も、あとから振り返れば黄金の歴史になる！" },
+            { title: "Heroes", mood: "cheer", fortune: "吉", color: "紫（高城れに）", colorClass: "from-momoPurple to-indigo-400", action: "背筋をピンと伸ばして深呼吸する！", msg: "誰の中にもヒーローはいる。今日の主役はあなたです！" },
+            { title: "モノクロデッサン", mood: "emo", fortune: "大吉", color: "紫（高城れに）", colorClass: "from-momoPurple to-indigo-400", action: "推し色のアイテムを身につける！", msg: "いろんな色が重なるから、毎日はもっと鮮やかになるよ。" },
+            { title: "灰とダイヤモンド", mood: "emo", fortune: "中吉", color: "赤（百田夏菜子）", colorClass: "from-momoRed to-rose-400", action: "夜にゆっくり好きな曲を聴く！", msg: "迷いや葛藤も、いつか輝く原石に変わる大切な時間。" },
+            { title: "白い風", mood: "emo", fortune: "大吉", color: "ピンク（佐々木彩夏）", colorClass: "from-momoPink to-pink-400", action: "温かい飲み物でホッと一息つく！", msg: "冬の空気のように澄んだ気持ちで、自分自身をいたわってね。" },
+            { title: "今宵、ライブの下で", mood: "emo", fortune: "吉", color: "黄（玉井詩織）", colorClass: "from-momoYellow to-amber-400", action: "お気に入りのライブ映像を1曲観る！", msg: "離れていても、同じ空と音楽でみんな繋がっているよ。" }
         ];
+
+        const ALL_SONG_TITLES = [
+            "愛を継ぐもの","Acceleration","あの空へ向かって","天手力男","あんた飛ばしすぎ！！",
+            "行くぜっ！怪盗少女","いちごいちえ","一味同心","いつか君が","何時だって挑戦者",
+            "idola","Event Horizon","イマジネーション","WE ARE BORN","Wee-Tee-Wee-Tee",
+            "Z女戦争","おどるポンポコリン","overture～ももいろクローバーZ参上！！～","オレンジノート","On Your Mark",
+            "可視光線","仮想ディストピア","勝手に君に","華麗なる復讐","Guns N' Diamond",
+            "カントリーローズ -時の旅人 –","気分はSuper Girl","希望の向こうへ","キミとセカイ","キミノアト",
+            "きみゆき","境界のペンデュラム","黒い週末","クローバーとダイヤモンド","月虹",
+            "ゲッダーン!","GET Z, GO!!!!","GOUNN","ココ☆ナツ","Cosmic Commotion",
+            "GODSPEED","孤独の中で鳴るBeatっ！","コノウタ","個のA、始まりのZ -prologue-","KONOYUBI TOMALe",
+            "今宵、ライブの下で","ゴリラパンチ","CONTRADICTION","最強パレパレード","ザ・ゴールデン・ヒストリー",
+            "The Show","The Diamond Four","Survival of the Fittest -interlude-","サボテンとリボン","SAMURAI SON",
+            "サラバ、愛しき悲しみたちよ","サンタさん","SECRET LOVE STORY","笑―笑～シャオイーシャオ～","上球物語 -Carpe diem-",
+            "ショービズ","白い風","JUMP!!!!!","Sweet Wanderer","スターダストセレナーデ",
+            "stay gold","青春賦","SECOND ROUTE","Z伝説 ～終わりなき革命～","Z伝説～ファンファーレは止まらない～",
+            "『Z』の誓い","背番号","全力少女","宙飛ぶ! お座敷列車","空のカーテン",
+            "タキシード・ミラージュ","魂のたべもの","ダンシングタンク♡","誓い未来","Chai Maxx ZERO",
+            "Chai Maxx","CHA-LA HEAD-CHA-LA","チントンシャン！","追憶のファンファーレ","月色Chainon",
+            "月と銀紙飛行船","ツヨクツヨク","DNA狂詩曲","D'の純情","手紙",
+            "DECORATION","デモンストレーション","天国のでたらめ","天国の名前","桃源郷",
+            "堂々平和宣言","トリック・オア・ドリーム","泣いちゃいそう冬","泣いてもいいんだよ","Nightmare Before Catharsis",
+            "なんとなく最低な日々","ニッポン笑顔百景","ニュームーンに恋して","Neo STARGATE","伸ルカ反ルカ",
+            "BIONIC CHERRY","灰とダイヤモンド","バイバイでさようなら","パカッポでGO！","鋼の意志",
+            "走れ！","BIRTH Ø BIRTH","白金の夜明け","HAPPY Re:BIRTHDAY","Hanabi",
+            "HAND","Burn your Beat","ヒカリミチ","一粒の笑顔で···","HERO",
+            "Heroes","Believe","ピンキージョーンズ","桃色空","５The POWER",
+            "PUSH","仏桑花","BUTTOBI!","BLAST！","Brand New Day",
+            "武陵桃源なかよし物語","PLAY!","Friends Friends Friends","ヘンな期待しちゃ駄目だよ・・・ ?","吼えろ",
+            "僕等のセンチュリー","HOLIDAY","My Dear Fellow","Majoram Therapie","また逢う日まで",
+            "真冬のサンサンサマータイム","マホロバケーション","満漢全席","MYSTERION","みてみて☆ こっちっち",
+            "未来へススメ!","ミライボウル","MILKY WAY","MOON PRIDE","ムーンライト伝説",
+            "Moon Revenge","無我夢中","ムネモシュネ","MEKIMEKI","MORE WE DO!",
+            "猛烈宇宙交響曲・第七楽章「無限の愛」","もっ黒ニナル果て","モノクロデッサン","MONONOFU NIPPON feat. 布袋寅泰","momo",
+            "ももいろ太鼓どどんが節","ももいろパンチ","ももクロの令和ニッポン万歳！","桃照桃神","Yum-Yum!",
+            "やわく恋して～ずっと僕らでいられますように～","行く春来る春","夢の浮世に咲いてみな","L.O.V.E","ラフスタイル",
+            "Re:Story","リバイバル","Link Link","レディ・メイ","レナセールセレナーデ",
+            "Re:volution","労働讃歌","LOST CHILD","ROCK THE BOAT","Rock and Roll All Nite",
+            "ロードショー","ロマンティックこんがらがってる","words of the mind-brandnew journey-","ワニとシャンプー"
+        ];
+
+        const RANDOM_FORTUNES = ["超大吉", "大吉", "大吉", "中吉", "吉"];
+        const RANDOM_COLORS = [
+            { name: "赤（百田夏菜子）", cls: "from-momoRed to-rose-400" },
+            { name: "黄（玉井詩織）", cls: "from-momoYellow to-amber-400" },
+            { name: "ピンク（佐々木彩夏）", cls: "from-momoPink to-pink-400" },
+            { name: "紫（高城れに）", cls: "from-momoPurple to-indigo-400" },
+            { name: "箱推し4色", cls: "from-momoRed via-momoYellow to-momoPurple" }
+        ];
+        const RANDOM_MESSAGES = [
+            "今日のあなたにぴったりの1曲！まずは再生ボタンを押して気分を上げていこう！",
+            "どんな一日でも、ももクロの音楽があればきっと最高になるよ♪",
+            "自分のペースで大丈夫。小さな「できた！」を大切にする一日にしよう！",
+            "思わぬラッキーが舞い込む予感！笑顔を忘れずに過ごしてみてね。",
+            "今日は直感が冴えている日！迷ったときはワクワクする方を選んでみよう。"
+        ];
+        const RANDOM_ACTIONS = [
+            "この曲を1回フルで聴く！",
+            "お気に入りの推し色アイテムを持つ",
+            "深呼吸して肩の力を抜く",
+            "美味しい飲み物でひと息つく",
+            "今日の楽しかったことを1つ思い返す"
+        ];
+        const MOODS = ["hype", "cheer", "emo"];
+
+        const specialMap = new Map(SPECIAL_OMIKUJI_SONGS.map(s => [s.title, s]));
+        const OMIKUJI_SONGS = ALL_SONG_TITLES.map((title, idx) => {
+            if (specialMap.has(title)) return specialMap.get(title);
+            const c = RANDOM_COLORS[idx % RANDOM_COLORS.length];
+            const m = RANDOM_MESSAGES[idx % RANDOM_MESSAGES.length];
+            return {
+                title,
+                mood: MOODS[idx % MOODS.length],
+                fortune: RANDOM_FORTUNES[idx % RANDOM_FORTUNES.length],
+                color: c.name,
+                colorClass: c.cls,
+                action: RANDOM_ACTIONS[idx % RANDOM_ACTIONS.length],
+                msg: m,
+                message: m
+            };
+        });
 
         let currentMood = 'all';
         let lastOmikuji = null;
