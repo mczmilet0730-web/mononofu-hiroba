@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>モノノフチャット！ | モノノフ企画まとめ！</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Firebase SDK (compat版) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background-color: #FFF9FB;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255, 42, 85, 0.08) 0%, transparent 25%),
+        radial-gradient(circle at 85% 20%, rgba(255, 200, 0, 0.12) 0%, transparent 28%),
+        radial-gradient(circle at 20% 80%, rgba(255, 102, 178, 0.1) 0%, transparent 30%),
+        radial-gradient(circle at 85% 85%, rgba(155, 77, 255, 0.09) 0%, transparent 28%);
+    }
+    .momoclo-bar {
+      background: linear-gradient(90deg, #ff2b7d 0%, #ff0026 33%, #ffd400 66%, #8e2de2 100%);
+    }
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-gray-800 h-[100dvh] flex flex-col overflow-hidden">
+
+  <!-- ========== 1. ニックネーム＆アイコン設定モーダル ========== -->
+  <div id="profile-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-2 border-pink-100">
+      <div class="momoclo-bar h-2 w-full"></div>
+      <div class="p-6 text-center">
+        <div class="inline-flex items-center gap-1.5 bg-pink-50 text-pink-600 px-3 py-1 rounded-full text-xs font-extrabold mb-2">
+          🍀 誰でも参加OK！
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-gray-800 mb-1">モノノフチャットへようこそ！</h1>
+        <p class="text-xs text-gray-500 mb-5">最初にニックネームとアイコンを決めてね</p>
+
+        <!-- プレビューアイコン -->
+        <div class="flex flex-col items-center mb-4">
+          <div id="preview-avatar" class="w-20 h-20 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 border-4 border-white shadow-md flex items-center justify-center text-4xl overflow-hidden">
+            🍀
+          </div>
+          <label class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-pink-600 hover:text-pink-700 cursor-pointer bg-pink-50 px-3 py-1.5 rounded-full transition">
+            <i class="fa-solid fa-camera"></i> 画像をアップロード
+            <input type="file" id="avatar-upload" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+          </label>
+        </div>
+
+        <!-- 絵文字アイコン選択 -->
+        <p class="text-[11px] font-bold text-gray-500 mb-2">またはアイコンを選ぶ</p>
+        <div id="emoji-picker" class="grid grid-cols-5 gap-2 mb-4">
+          <button type="button" onclick="selectEmoji('❤️', 'bg-red-100')" class="emoji-btn h-11 rounded-2xl bg-red-100 hover:scale-105 transition text-2xl border-2 border-transparent">❤️</button>
+          <button type="button" onclick="selectEmoji('💛', 'bg-yellow-100')" class="emoji-btn h-11 rounded-2xl bg-yellow-100 hover:scale-105 transition text-2xl border-2 border-transparent">💛</button>
+          <button type="button" onclick="selectEmoji('💗', 'bg-pink-100')" class="emoji-btn h-11 rounded-2xl bg-pink-100 hover:scale-105 transition text-2xl border-2 border-transparent">💗</button>
+          <button type="button" onclick="selectEmoji('💜', 'bg-purple-100')" class="emoji-btn h-11 rounded-2xl bg-purple-100 hover:scale-105 transition text-2xl border-2 border-transparent">💜</button>
+          <button type="button" onclick="selectEmoji('🍀', 'bg-emerald-100')" class="emoji-btn h-11 rounded-2xl bg-emerald-100 hover:scale-105 transition text-2xl border-2 border-pink-500">🍀</button>
+          <button type="button" onclick="selectEmoji('🍑', 'bg-rose-100')" class="emoji-btn h-11 rounded-2xl bg-rose-100 hover:scale-105 transition text-2xl border-2 border-transparent">🍑</button>
+          <button type="button" onclick="selectEmoji('🎤', 'bg-orange-100')" class="emoji-btn h-11 rounded-2xl bg-orange-100 hover:scale-105 transition text-2xl border-2 border-transparent">🎤</button>
+          <button type="button" onclick="selectEmoji('🔥', 'bg-amber-100')" class="emoji-btn h-11 rounded-2xl bg-amber-100 hover:scale-105 transition text-2xl border-2 border-transparent">🔥</button>
+          <button type="button" onclick="selectEmoji('💎', 'bg-sky-100')" class="emoji-btn h-11 rounded-2xl bg-sky-100 hover:scale-105 transition text-2xl border-2 border-transparent">💎</button>
+          <button type="button" onclick="selectEmoji('🌈', 'bg-indigo-100')" class="emoji-btn h-11 rounded-2xl bg-indigo-100 hover:scale-105 transition text-2xl border-2 border-transparent">🌈</button>
+        </div>
+
+        <!-- ニックネーム入力 -->
+        <form onsubmit="saveProfile(event)" class="space-y-3">
+          <div class="text-left">
+            <label for="nickname-input" class="block text-xs font-bold text-gray-600 mb-1">ニックネーム（必須）</label>
+            <input id="nickname-input" type="text" maxlength="16" required placeholder="例：かなこ推しノフ"
+              class="w-full border-2 border-pink-200 focus:border-pink-500 focus:outline-none rounded-2xl px-4 py-2.5 text-sm font-bold text-gray-800 bg-pink-50/30">
+          </div>
+          <button type="submit"
+            class="w-full momoclo-bar text-white font-extrabold text-sm py-3 rounded-2xl shadow-md hover:opacity-95 active:scale-[0.99] transition">
+            このプロフィールで参加する！
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 2. ヘッダー ========== -->
+  <header class="bg-white/95 backdrop-blur-md shadow-sm shrink-0 z-20">
+    <div class="momoclo-bar h-1.5 w-full"></div>
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="index.html" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 shrink-0 transition" title="ホームに戻る">
+          <i class="fa-solid fa-chevron-left text-sm"></i>
+        </a>
+        <div class="min-w-0">
+          <h2 class="text-sm sm:text-base font-extrabold text-gray-800 truncate">
+            🍀 モノノフチャット
+          </h2>
+          <p class="text-[10px] text-emerald-600 font-bold flex items-center gap-1.5">
+            <span class="inline-flex items-center gap-1">
+              <i class="fa-solid fa-circle text-[6px]"></i>
+              <span id="online-status">接続中...</span>
+            </span>
+            <span class="bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full text-[9px] text-emerald-700">
+              👥 <span id="online-count">1</span>人参加中
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <!-- 自分のプロフィールボタン（タップで変更可能） -->
+      <button type="button" onclick="openProfileModal()" class="flex items-center gap-1.5 bg-pink-50 hover:bg-pink-100 border border-pink-200 rounded-full pl-1 pr-3 py-1 transition shrink-0">
+        <span id="header-avatar" class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-base overflow-hidden shadow-sm">🍀</span>
+        <span id="header-nickname" class="text-xs font-extrabold text-pink-700 max-w-[90px] truncate">ゲスト</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========== 3. チャットログエリア ========== -->
+  <main id="chat-messages" class="flex-1 overflow-y-auto px-3 sm:px-4 py-4 space-y-3 max-w-3xl w-full mx-auto">
+    <!-- JSでメッセージを描画 -->
+  </main>
+
+  <!-- ========== 4. スタンプ＆入力バー ========== -->
+  <footer class="bg-white/95 backdrop-blur-md border-t border-pink-100 shrink-0 pb-safe">
+    <div class="max-w-3xl mx-auto px-3 py-2 space-y-2">
+      <!-- クイックスタンプバー -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" onclick="sendQuickStamp('Z〜！🙌❤️💛💗💜')" class="shrink-0 text-[11px] font-bold bg-pink-50 hover:bg-pink-100 text-pink-700 px-3 py-1 rounded-full border border-pink-200 transition">Z〜！🙌</button>
+        <button type="button" onclick="sendQuickStamp('それなすぎます😭✨')" class="shrink-0 text-[11px] font-bold bg-yellow-50 hover:bg-yellow-100 text-amber-700 px-3 py-1 rounded-full border border-yellow-200 transition">それなすぎる😭✨</button>
+        <button type="button" onclick="sendQuickStamp('ライブ最高だった🔥')" class="shrink-0 text-[11px] font-bold bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1 rounded-full border border-red-200 transition">ライブ最高🔥</button>
+        <button type="button" onclick="sendQuickStamp('推ししか勝たん💖')" class="shrink-0 text-[11px] font-bold bg-purple-50 hover:bg-purple-100 text-purple-700 px-3 py-1 rounded-full border border-purple-200 transition">推ししか勝たん💖</button>
+        <button type="button" onclick="sendQuickStamp('ありがとう🍀')" class="shrink-0 text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full border border-emerald-200 transition">ありがとう🍀</button>
+      </div>
+
+      <!-- メッセージ送信フォーム -->
+      <div id="reply-preview-bar" class="hidden items-center justify-between gap-2 bg-pink-50 border-l-4 border-pink-500 rounded-xl px-3 py-1.5 text-xs">
+        <div class="min-w-0">
+          <div id="reply-preview-name" class="font-extrabold text-pink-600 truncate"></div>
+          <div id="reply-preview-text" class="text-gray-600 truncate text-[11px]"></div>
+        </div>
+        <button type="button" onclick="cancelReply()" class="w-6 h-6 rounded-full bg-white text-gray-500 hover:text-gray-800 flex items-center justify-center shrink-0 shadow-sm">✕</button>
+      </div>
+      <form onsubmit="sendMessage(event)" class="flex items-end gap-2">
+        <input id="message-input" type="text" maxlength="200" placeholder="メッセージを入力..." autocomplete="off"
+          class="flex-1 bg-gray-100 focus:bg-white border-2 border-transparent focus:border-pink-400 focus:outline-none rounded-2xl px-4 py-2.5 text-sm font-medium text-gray-800 transition">
+        <button type="submit"
+          class="w-11 h-11 rounded-2xl momoclo-bar text-white flex items-center justify-center shadow-md hover:opacity-95 active:scale-95 transition shrink-0">
+          <i class="fa-solid fa-paper-plane text-sm"></i>
+        </button>
+      </form>
+    </div>
+  </footer>
+
+  <script>
+    // Firebase設定（既存の mononofu-songelection プロジェクトを共用）
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-cZAc0PldDWJjs5yRGKEWPFq9LXxWHLw",
+      authDomain: "mononofu-songelection.firebaseapp.com",
+      projectId: "mononofu-songelection",
+      storageBucket: "mononofu-songelection.firebasestorage.app",
+      messagingSenderId: "770493619325",
+      appId: "1:770493619325:web:560ab14c973a89c61a6514",
+      measurementId: "G-YNX9R5GV32"
+    };
+
+    let db = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    } catch (e) {
+      console.error("Firebase初期化エラー:", e);
+    }
+
+    // 自分のセッションID（ブラウザごとに固定）
+    const MY_CLIENT_ID = (() => {
+      let id = localStorage.getItem('mononofu_chat_client_id');
+      if (!id) {
+        id = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem('mononofu_chat_client_id', id);
+      }
+      return id;
+    })();
+
+    // プロフィール・メッセージの状態管理
+    let currentUser = {
+      nickname: '',
+      avatarType: 'emoji',
+      avatarValue: '🍀',
+      avatarBg: 'bg-emerald-100'
+    };
+
+    let selectedDraft = {
+      avatarType: 'emoji',
+      avatarValue: '🍀',
+      avatarBg: 'bg-emerald-100'
+    };
+
+    let messages = [];
+    let replyTarget = null; // { id, nickname, text }
+    let heartbeatTimer = null;
+
+    function getNowTime() {
+      return new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderAvatarHtml(user, sizeClass = 'w-9 h-9 text-lg') {
+      if (user.avatarType === 'image' && user.avatarValue) {
+        return `<div class="${sizeClass} rounded-full overflow-hidden shrink-0 border-2 border-white shadow-sm bg-gray-100">
+                  <img src="${user.avatarValue}" alt="avatar" class="w-full h-full object-cover">
+                </div>`;
+      }
+      return `<div class="${sizeClass} rounded-full ${user.avatarBg || 'bg-pink-100'} shrink-0 flex items-center justify-center border-2 border-white shadow-sm">
+                ${user.avatarValue || '🍀'}
+              </div>`;
+    }
+
+    // オンライン参加人数のハートビート＆購読
+    function updatePresence() {
+      if (!db) return;
+      db.collection('chat_presence').doc(MY_CLIENT_ID).set({
+        nickname: currentUser.nickname || '閲覧中ゲスト',
+        lastActive: Date.now()
+      }, { merge: true }).catch(() => {});
+    }
+
+    function startRealtimeListeners() {
+      const statusEl = document.getElementById('online-status');
+      if (!db) {
+        if (statusEl) statusEl.textContent = 'ローカル表示';
+        return;
+      }
+
+      // 1. チャットメッセージのリアルタイム購読（最新100件）
+      db.collection('chat_messages')
+        .orderBy('createdAt', 'asc')
+        .limitToLast(100)
+        .onSnapshot(snapshot => {
+          if (statusEl) statusEl.textContent = 'リアルタイム同期中';
+          messages = [];
+          snapshot.forEach(doc => {
+            const d = doc.data();
+            messages.push({
+              id: doc.id,
+              ...d,
+              isMe: d.clientId === MY_CLIENT_ID
+            });
+          });
+          renderMessages();
+        }, err => {
+          console.error('チャット同期エラー:', err);
+          if (statusEl) statusEl.textContent = 'オフライン';
+        });
+
+      // 2. 参加人数のリアルタイム購読（直近2分以内にアクティブな端末数）
+      updatePresence();
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      heartbeatTimer = setInterval(updatePresence, 30000);
+
+      db.collection('chat_presence').onSnapshot(snapshot => {
+        const now = Date.now();
+        let activeCount = 0;
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          if (data.lastActive && (now - data.lastActive) < 120000) {
+            activeCount++;
+          }
+        });
+        const countEl = document.getElementById('online-count');
+        if (countEl) countEl.textContent = Math.max(1, activeCount);
+      }, () => {});
+
+      window.addEventListener('beforeunload', () => {
+        db.collection('chat_presence').doc(MY_CLIENT_ID).delete().catch(() => {});
+      });
+    }
+
+    // リプライ（返信）関連
+    function startReply(msgId) {
+      const target = messages.find(m => m.id === msgId);
+      if (!target) return;
+      replyTarget = {
+        id: target.id,
+        nickname: target.nickname || 'モノノフ',
+        text: target.text || ''
+      };
+      document.getElementById('reply-preview-name').textContent = `↩ ${replyTarget.nickname} への返信`;
+      document.getElementById('reply-preview-text').textContent = replyTarget.text;
+      const bar = document.getElementById('reply-preview-bar');
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+      document.getElementById('message-input').focus();
+    }
+
+    function cancelReply() {
+      replyTarget = null;
+      const bar = document.getElementById('reply-preview-bar');
+      bar.classList.add('hidden');
+      bar.classList.remove('flex');
+    }
+
+    // 絵文字アイコン選択
+    function selectEmoji(emoji, bgClass) {
+      selectedDraft = {
+        avatarType: 'emoji',
+        avatarValue: emoji,
+        avatarBg: bgClass
+      };
+      const preview = document.getElementById('preview-avatar');
+      preview.className = `w-20 h-20 rounded-full ${bgClass} border-4 border-white shadow-md flex items-center justify-center text-4xl overflow-hidden`;
+      preview.innerHTML = emoji;
+
+      document.querySelectorAll('.emoji-btn').forEach(btn => {
+        if (btn.textContent.trim() === emoji) {
+          btn.classList.add('border-pink-500');
+          btn.classList.remove('border-transparent');
+        } else {
+          btn.classList.remove('border-pink-500');
+          btn.classList.add('border-transparent');
+        }
+      });
+    }
+
+    // 画像アイコンアップロード（Firestore保存のため軽量化）
+    function handleAvatarUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 96;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const compressed = canvas.toDataURL('image/jpeg', 0.72);
+
+          selectedDraft = {
+            avatarType: 'image',
+            avatarValue: compressed,
+            avatarBg: 'bg-white'
+          };
+          const preview = document.getElementById('preview-avatar');
+          preview.className = 'w-20 h-20 rounded-full bg-white border-4 border-pink-400 shadow-md flex items-center justify-center overflow-hidden';
+          preview.innerHTML = `<img src="${compressed}" alt="プレビュー" class="w-full h-full object-cover">`;
+
+          document.querySelectorAll('.emoji-btn').forEach(btn => {
+            btn.classList.remove('border-pink-500');
+            btn.classList.add('border-transparent');
+          });
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openProfileModal() {
+      document.getElementById('nickname-input').value = currentUser.nickname;
+      document.getElementById('profile-modal').classList.remove('hidden');
+      document.getElementById('profile-modal').classList.add('flex');
+    }
+
+    function saveProfile(event) {
+      event.preventDefault();
+      const name = document.getElementById('nickname-input').value.trim();
+      if (!name) return;
+
+      const isFirstJoin = !currentUser.nickname;
+      currentUser = {
+        nickname: name,
+        ...selectedDraft
+      };
+
+      document.getElementById('header-nickname').textContent = currentUser.nickname;
+      const headerAvatar = document.getElementById('header-avatar');
+      if (currentUser.avatarType === 'image') {
+        headerAvatar.className = 'w-7 h-7 rounded-full overflow-hidden shadow-sm bg-white';
+        headerAvatar.innerHTML = `<img src="${currentUser.avatarValue}" alt="avatar" class="w-full h-full object-cover">`;
+      } else {
+        headerAvatar.className = `w-7 h-7 rounded-full ${currentUser.avatarBg} flex items-center justify-center text-base shadow-sm`;
+        headerAvatar.innerHTML = currentUser.avatarValue;
+      }
+
+      document.getElementById('profile-modal').classList.add('hidden');
+      document.getElementById('profile-modal').classList.remove('flex');
+      updatePresence();
+
+      if (isFirstJoin && db) {
+        db.collection('chat_messages').add({
+          isSystem: true,
+          text: `${currentUser.nickname} さんが入室しました！🎉`,
+          createdAt: Date.now(),
+          time: getNowTime(),
+          clientId: MY_CLIENT_ID
+        }).catch(() => {});
+      }
+      document.getElementById('message-input').focus();
+    }
+
+    function sendMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('message-input');
+      const text = input.value.trim();
+      if (!text) return;
+      if (!currentUser.nickname) {
+        openProfileModal();
+        return;
+      }
+      addMyMessage(text);
+      input.value = '';
+    }
+
+    function sendQuickStamp(text) {
+      if (!currentUser.nickname) {
+        openProfileModal();
+        return;
+      }
+      addMyMessage(text);
+    }
+
+    function addMyMessage(text) {
+      const payload = {
+        clientId: MY_CLIENT_ID,
+        nickname: currentUser.nickname,
+        avatarType: currentUser.avatarType,
+        avatarValue: currentUser.avatarValue,
+        avatarBg: currentUser.avatarBg,
+        text,
+        time: getNowTime(),
+        createdAt: Date.now(),
+        replyTo: replyTarget ? { ...replyTarget } : null
+      };
+      cancelReply();
+
+      if (db) {
+        db.collection('chat_messages').add(payload).catch(err => {
+          console.error('送信エラー:', err);
+        });
+      } else {
+        messages.push({ id: 'local_' + Date.now(), ...payload, isMe: true });
+        renderMessages();
+      }
+    }
+
+    function renderMessages() {
+      const container = document.getElementById('chat-messages');
+      if (messages.length === 0) {
+        container.innerHTML = `
+          <div class="text-center text-xs text-gray-400 py-8">
+            まだメッセージがありません。最初のひとことを送ってみよう！🍀
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = messages.map(msg => {
+        if (msg.isSystem) {
+          return `
+            <div class="flex justify-center my-2">
+              <span class="bg-gray-200/80 text-gray-600 text-[11px] font-bold px-3 py-1 rounded-full">
+                ${escapeHtml(msg.text)}
+              </span>
+            </div>
+          `;
+        }
+
+        const replyHtml = msg.replyTo ? `
+          <div class="mb-1.5 rounded-lg px-2 py-1 text-[10px] border-l-2 ${msg.isMe ? 'bg-white/20 border-white/80 text-white/95' : 'bg-pink-50 border-pink-400 text-gray-600'}">
+            <div class="font-extrabold truncate">↩ ${escapeHtml(msg.replyTo.nickname)}</div>
+            <div class="truncate opacity-90">${escapeHtml(msg.replyTo.text)}</div>
+          </div>
+        ` : '';
+
+        if (msg.isMe) {
+          return `
+            <div class="flex items-end justify-end gap-2">
+              <div class="flex flex-col items-end gap-0.5 mb-0.5">
+                <button type="button" onclick="startReply('${msg.id}')" class="text-[10px] text-gray-400 hover:text-pink-500 font-bold" title="返信">↩</button>
+                <span class="text-[10px] text-gray-400 font-bold">${msg.time || ''}</span>
+              </div>
+              <div class="max-w-[75%]">
+                <div class="bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-2xl rounded-br-sm px-3.5 py-2 text-sm font-medium shadow-sm break-words leading-relaxed">
+                  ${replyHtml}
+                  ${escapeHtml(msg.text)}
+                </div>
+              </div>
+              ${renderAvatarHtml(msg, 'w-8 h-8 text-base')}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="flex items-start gap-2">
+            ${renderAvatarHtml(msg, 'w-9 h-9 text-lg')}
+            <div class="max-w-[75%]">
+              <div class="text-[11px] font-bold text-gray-500 mb-0.5 ml-1">${escapeHtml(msg.nickname)}</div>
+              <div class="flex items-end gap-1.5">
+                <div class="bg-white border border-pink-100 text-gray-800 rounded-2xl rounded-tl-sm px-3.5 py-2 text-sm font-medium shadow-sm break-words leading-relaxed">
+                  ${replyHtml}
+                  ${escapeHtml(msg.text)}
+                </div>
+                <div class="flex flex-col items-start gap-0.5 mb-0.5 shrink-0">
+                  <button type="button" onclick="startReply('${msg.id}')" class="text-[10px] text-gray-400 hover:text-pink-500 font-bold" title="返信">↩ 返信</button>
+                  <span class="text-[10px] text-gray-400 font-bold">${msg.time || ''}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // 初期起動
+    renderMessages();
+    startRealtimeListeners();
+  </script>
+</body>
+</html>
