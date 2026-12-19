@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ももクロ 推しMVナンバーワン総選挙＆振り返り図鑑（完全版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap');
     body {
@@ -26,64 +27,77 @@
       transform: scale(1.02);
       border-color: #ff2b7d;
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
   </style>
 </head>
-<body class="text-gray-800 pb-16">
+<body class="text-gray-800 pb-24">
 
   <!-- ヘッダー -->
   <header class="bg-white/90 backdrop-blur-md shadow-md sticky top-0 z-40">
     <div class="momoclo-gradient h-2 w-full"></div>
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h1 class="text-xl md:text-2xl font-extrabold text-transparent bg-clip-text momoclo-gradient">
+        <h1 class="text-lg sm:text-xl md:text-2xl font-extrabold text-transparent bg-clip-text momoclo-gradient">
           🍀 ももクロ 推しMV総選挙＆図鑑
         </h1>
-        <p class="text-xs text-gray-500">常設・蓄積型 / インディーズ〜最新曲まで全61曲網羅</p>
+        <p class="text-[11px] sm:text-xs text-gray-500">常設・蓄積型 / インディーズ〜最新曲まで全61曲網羅</p>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="openAddModal()" class="bg-pink-500 hover:bg-pink-600 text-white text-sm font-bold px-3 py-2 rounded-full shadow transition">
+        <a href="index.html" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-bold px-3 py-1.5 sm:py-2 rounded-full transition whitespace-nowrap">
+          🏠 ホーム
+        </a>
+        <button onclick="openAddModal()" class="bg-pink-500 hover:bg-pink-600 text-white text-xs sm:text-sm font-bold px-3 py-1.5 sm:py-2 rounded-full shadow transition whitespace-nowrap">
           ＋ 新しいMVを追加
         </button>
       </div>
     </div>
 
     <!-- ナビゲーションタブ -->
-    <div class="max-w-6xl mx-auto px-4 flex gap-2 border-t border-gray-100 pt-2 pb-2 overflow-x-auto">
-      <button onclick="switchTab('battle')" id="tab-battle" class="tab-btn px-4 py-1.5 rounded-full text-sm font-bold bg-pink-500 text-white shadow">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 flex gap-2 border-t border-gray-100 pt-2 pb-2 overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('battle')" id="tab-battle" class="tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-pink-500 text-white shadow">
         ⚔️ 2択バトル投票
       </button>
-      <button onclick="switchTab('ranking')" id="tab-ranking" class="tab-btn px-4 py-1.5 rounded-full text-sm font-bold bg-gray-100 text-gray-600 hover:bg-gray-200">
-        🏆 リアルタイムランキング
+      <button onclick="switchTab('ranking')" id="tab-ranking" class="tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-gray-100 text-gray-600 hover:bg-gray-200">
+        🏆 ランキング
       </button>
-      <button onclick="switchTab('archive')" id="tab-archive" class="tab-btn px-4 py-1.5 rounded-full text-sm font-bold bg-gray-100 text-gray-600 hover:bg-gray-200">
+      <button onclick="switchTab('archive')" id="tab-archive" class="tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-gray-100 text-gray-600 hover:bg-gray-200">
         📖 MV振り返り図鑑 (<span id="total-count">0</span>)
       </button>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 mt-6">
+  <main class="max-w-6xl mx-auto px-2 sm:px-4 mt-4 sm:mt-6">
 
     <!-- ========== 1. 2択バトル画面 ========== -->
-    <section id="view-battle" class="space-y-6">
-      <div class="bg-white rounded-2xl p-5 shadow-md text-center">
-        <h2 class="text-lg md:text-xl font-extrabold text-gray-800 mb-1">どっちのMVが好き？</h2>
-        <p class="text-sm text-gray-500 mb-4">タップするだけでランキングがリアルタイムに更新されます！（Eloレーティング方式）</p>
+    <section id="view-battle" class="space-y-4 sm:space-y-6">
+      <div class="bg-white rounded-2xl p-3 sm:p-5 shadow-md text-center">
+        <h2 class="text-base sm:text-xl font-extrabold text-gray-800 mb-0.5 sm:mb-1">どっちのMVが好き？</h2>
+        <p class="text-[11px] sm:text-sm text-gray-500 mb-3 sm:mb-4">タップするだけでランキングがリアルタイムに更新されます！</p>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch" id="battle-arena">
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-4 items-stretch" id="battle-arena">
           <!-- JSで2つのカードを生成 -->
         </div>
 
-        <div class="mt-5 flex flex-wrap justify-center gap-3">
-          <button onclick="nextBattle()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-bold px-5 py-2 rounded-full transition">
+        <div class="mt-4 sm:mt-5 flex flex-wrap justify-center gap-3">
+          <button onclick="nextBattle()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs sm:text-sm font-bold px-4 sm:px-5 py-2 rounded-full transition">
             🔄 スキップして別の組み合わせ
           </button>
         </div>
       </div>
 
       <!-- 直近の投票ログ -->
-      <div class="bg-white/90 rounded-2xl p-4 shadow-sm">
-        <h3 class="text-sm font-bold text-gray-600 mb-2">🕒 あなたの直近の投票ログ</h3>
-        <ul id="vote-log" class="text-xs text-gray-600 space-y-1 max-h-36 overflow-y-auto">
+      <div class="bg-white/90 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+        <h3 class="text-xs sm:text-sm font-bold text-gray-600 mb-2">🕒 あなたの直近の投票ログ</h3>
+        <ul id="vote-log" class="text-[11px] sm:text-xs text-gray-600 space-y-1 max-h-36 overflow-y-auto">
           <li class="text-gray-400">まだ投票がありません。上の2択から選んでみましょう！</li>
         </ul>
       </div>
@@ -162,6 +176,36 @@
 
   </main>
 
+  <!-- ★追加：アプリ風 固定ボトムナビゲーションバー（index.htmlと共通） -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-pink-100 shadow-[0_-4px_20px_rgba(255,102,178,0.12)] z-40 pb-safe">
+    <div class="max-w-xl mx-auto grid grid-cols-6 h-16">
+      <a href="index.html" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[9px]">ホーム</span>
+      </a>
+      <a href="mv.html" class="flex flex-col items-center justify-center gap-0.5 text-pink-500 font-extrabold transition">
+        <i class="fa-solid fa-film text-base"></i>
+        <span class="text-[9px]">MV選挙</span>
+      </a>
+      <a href="songs.html" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-fuchsia-500 transition">
+        <i class="fa-solid fa-music text-base"></i>
+        <span class="text-[9px]">曲選挙</span>
+      </a>
+      <a href="index.html" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
+        <i class="fa-solid fa-microphone-lines text-base"></i>
+        <span class="text-[9px]">クイズ</span>
+      </a>
+      <a href="index.html" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
+        <i class="fa-solid fa-wand-sparkles text-base"></i>
+        <span class="text-[9px]">おみくじ</span>
+      </a>
+      <a href="index.html" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 font-bold hover:text-pink-500 transition">
+        <i class="fa-solid fa-list-ol text-base"></i>
+        <span class="text-[9px]">セトリ</span>
+      </a>
+    </div>
+  </nav>
+
   <!-- ========== 詳細・振り返りモーダル ========== -->
   <div id="detail-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
@@ -221,7 +265,6 @@
 
   <script>
     const INITIAL_MVS = [
-      // 2009-2011 (初期・インディーズ〜)
       { id: "m01", title: "ももいろパンチ", year: 2009, era: "2009-2011", tags: ["ダンス・定番", "ロケ撮影"], desc: "記念すべきインディーズ1stシングル。和風テイストと初々しいメンバーの表情が詰まった原点。", highlights: ["初々しい和風衣装と髪飾り", "元気いっぱいのパンチ振り付け", "原点ならではの全力感"], ytId: "L5w6Q7TeLSE" },
       { id: "m02", title: "未来へススメ！", year: 2009, era: "2009-2011", tags: ["ダンス・定番", "エモい・感動"], desc: "インディーズ2ndシングル。真っ直ぐに未来へ突き進む爽やかな楽曲と青空の下でのシーンが印象的。", highlights: ["爽やかな笑顔と全力ダンス", "サビのキャッチーな振り付け", "若さあふれる疾走感"], ytId: "yOX0u6ns3Zs" },
       { id: "m03", title: "行くぜっ！怪盗少女", year: 2010, era: "2009-2011", tags: ["ダンス・定番", "ストーリー仕立て"], desc: "伝説のメジャーデビュー曲。怪盗になったメンバーが宝石を盗み出すコミカルで超アクロバティックな名作。", highlights: ["かなこぉ↑↑のエビ反りジャンプ", "それぞれの怪盗コスチューム", "目まぐるしく変わる展開"], ytId: "u7z9M0vFPbI" },
@@ -232,8 +275,6 @@
       { id: "m08", title: "D'の純情", year: 2011, era: "2009-2011", tags: ["カッコいい系", "ダンス・定番"], desc: "『Z伝説』と同時発売されたシリアスで熱い楽曲。真剣な表情と力強いパフォーマンスが光る。", highlights: ["クールで真剣な眼差し", "キレのあるフォーメーション", "『Z伝説』とのギャップ"], ytId: "UVKHgXoqyuc" },
       { id: "m09", title: "労働讃歌", year: 2011, era: "2009-2011", tags: ["ストーリー仕立て", "わちゃわちゃ"], desc: "働くすべての人へ贈る応援歌。スーツ姿のメンバーが会社員になりきるユーモラスな演出が最高。", highlights: ["可愛いスーツ・作業着姿", "ディスコ調の楽しいダンス", "「労働！」の力強い掛け声"], ytId: "GDhFNdmVR5U" },
       { id: "m10", title: "サンタさん", year: 2011, era: "2009-2011", tags: ["わちゃわちゃ", "ダンス・定番"], desc: "ももクリの超定番クリスマスソング！サンタ衣装でのわちゃわちゃ感とれにちゃんのマジックが見どころ。", highlights: ["メンバーそれぞれのサンタ衣装", "れにちゃんのちょっと不思議な演出", "多幸感あふれるサビ"], ytId: "LwMuHy8t_Vk" },
-
-      // 2012-2014 (Z初期・国立期)
       { id: "m11", title: "猛烈宇宙交響曲・第七楽章「無限の愛」", year: 2012, era: "2012-2014", tags: ["カッコいい系", "ストーリー仕立て"], desc: "宇宙空間を舞台にした壮大なSF超大作MV。ギターにマーティ・フリードマンも参加した超熱い一曲。", highlights: ["マーティとの激しい共演シーン", "壮大な宇宙観とバトル演出", "メンバーの凛々しい表情"], ytId: "TIokp4MonxE" },
       { id: "m12", title: "Z女戦争", year: 2012, era: "2012-2014", tags: ["ストーリー仕立て", "わちゃわちゃ"], desc: "ティカ・αことやくしまるえつこ制作。謎の生物と戦う乙女たちを描いたシュールで中毒性の高い7分超の大作。", highlights: ["独特すぎるシュールな世界観", "衣装やアイテムの細かい作り込み", "合唱コンクール風のラスト"], ytId: "-72Lje6nwg0" },
       { id: "m13", title: "PUSH", year: 2012, era: "2012-2014", tags: ["ダンス・定番", "わちゃわちゃ"], desc: "ロッテ『爽』CMソング。元気いっぱいの掛け声とポップなダンスで、とにかくテンションを押し上げてくれる応援曲。", highlights: ["弾ける笑顔とパワフルな振り付け", "CMでもおなじみの爽快感", "みんなで盛り上がる掛け声"], ytId: "5degcfbioz4" },
@@ -243,8 +284,6 @@
       { id: "m17", title: "GOUNN", year: 2013, era: "2012-2014", tags: ["カッコいい系", "ストーリー仕立て"], desc: "仏教用語をテーマにした異色かつ荘厳な大作。インド映画風の色鮮やかな衣装と圧倒的な美術セットが必見。", highlights: ["豪華すぎる美術セットと衣装", "千手観音を思わせるダンス", "神秘的で重厚な雰囲気"], ytId: "XlbrTlhX_Ww" },
       { id: "m18", title: "泣いてもいいんだよ", year: 2014, era: "2012-2014", tags: ["エモい・感動", "カッコいい系"], desc: "中島みゆき作詞・作曲。映画『悪夢ちゃん』主題歌。モノクロから光へと変わる映像と力強いメッセージが胸に刺さる。", highlights: ["感情を揺さぶる歌詞と表情", "力強いロックサウンド", "誰かに寄り添う温かいメッセージ"], ytId: "TC1Q7DuNKfw" },
       { id: "m19", title: "MOON PRIDE", year: 2014, era: "2012-2014", tags: ["アニメ・コラボ", "カッコいい系"], desc: "『美少女戦士セーラームーンCrystal』OP主題歌。Revo作曲のシンフォニックな楽曲に全編アニメ映像が融合。", highlights: ["セーラームーンとの夢のコラボ", "Revo節全開の壮大なサウンド", "キラキラした王道ヒロイン感"], ytId: "c0Va228UhRs" },
-
-      // 2015-2017 (アルバム充実期)
       { id: "m20", title: "夢の浮世に咲いてみな", year: 2015, era: "2015-2017", tags: ["アニメ・コラボ", "カッコいい系"], desc: "伝説のロックバンドKISSとの衝撃コラボ！浮世絵の世界観とメンバーの和風メイク＆衣装が超豪華。", highlights: ["KISSとの国境を超えた共演", "圧倒的な浮世絵アート映像", "華やかで迫力満点の衣装"], ytId: "ivJZljEostE" },
       { id: "m21", title: "青春賦", year: 2015, era: "2015-2017", tags: ["エモい・感動", "ストーリー仕立て"], desc: "主演映画『幕が上がる』主題歌。制服姿のメンバーが見せる等身大の青春と切なさに涙が止まらない名作。", highlights: ["制服姿の爽やかで切ない表情", "映画の記憶が蘇るエモさ", "卒業シーズンに聴きたい名曲"], ytId: "Ns05Cyj2v2s" },
       { id: "m22", title: "『Z』の誓い", year: 2015, era: "2015-2017", tags: ["アニメ・コラボ", "カッコいい系"], desc: "映画『ドラゴンボールZ 復活の「F」』主題歌。フリーザ風・悟空風などドラゴンボール愛あふれる衣装で戦う。", highlights: ["ドラゴンボールオマージュの衣装", "熱いアクション＆エネルギー波演出", "王道アニソンの気持ちよさ"], ytId: "xYYhAryLnHY" },
@@ -255,8 +294,6 @@
       { id: "m27", title: "ザ・ゴールデン・ヒストリー", year: 2016, era: "2015-2017", tags: ["わちゃわちゃ", "ロケ撮影"], desc: "笑顔とハッピーが溢れる王道応援歌！メンバーがいろんな職業やシチュエーションで人々を元気づける。", highlights: ["多幸感MAXの笑顔の連鎖", "元気をもらえる明るい演出", "ライブで一緒に歌いたくなるサビ"], ytId: "5u7M6ffcRDI" },
       { id: "m28", title: "境界のペンデュラム", year: 2017, era: "2015-2017", tags: ["カッコいい系", "ストーリー仕立て"], desc: "シリアスなロックサウンドと重厚なストリングスが印象的な一曲。揺れ動く心や運命を描いたドラマティックな映像。", highlights: ["圧倒的な疾走感とロック魂", "シリアスで大人っぽい表情", "印象的な振り子の演出"], ytId: "BD1BkOEhie0" },
       { id: "m29", title: "BLAST！", year: 2017, era: "2015-2017", tags: ["カッコいい系", "ダンス・定番"], desc: "スポーツをテーマにした疾走感抜群の一曲。アスリートのように全力で挑むメンバーの真剣な姿がカッコいい。", highlights: ["スポーティーで洗練された衣装", "キレのあるダンスパフォーマンス", "背中を押してくれる熱い歌詞"], ytId: "OlJ2IBf_Im8" },
-
-      // 2018-2020 (4人体制・10周年〜)
       { id: "m30", title: "笑一笑 ～シャオイーシャオ！～", year: 2018, era: "2018-2020", tags: ["アニメ・コラボ", "ダンス・定番"], desc: "『映画クレヨンしんちゃん』主題歌。4人体制となって最初のシングルで、チャイナドレス風衣装と笑顔が輝く。", highlights: ["可愛いチャイナドレス風衣装", "クレヨンしんちゃんとのコラボ", "『笑顔が一番』を体現した一曲"], ytId: "CbJx788qTao" },
       { id: "m31", title: "クローバーとダイヤモンド", year: 2018, era: "2018-2020", tags: ["エモい・感動", "ロケ撮影"], desc: "10周年記念ベストアルバム収録。これまでの軌跡を振り返り、変わらない絆と未来への誓いを歌う名バラード。", highlights: ["10年の歴史を感じる温かい映像", "4人の絆が伝わる優しい表情", "モノノフの涙腺を崩壊させる歌詞"], ytId: "ESGu10M49Zo" },
       { id: "m32", title: "Re:Story", year: 2018, era: "2018-2020", tags: ["カッコいい系", "ストーリー仕立て"], desc: "5ヶ月連続配信の第1弾。大人びたシティーポップ×ロックのサウンドとクールな映像が新しい魅力を開花。", highlights: ["グッと大人っぽくなった雰囲気", "おしゃれで都会的な映像美", "4人の歌唱力の高さを実感"], ytId: "iALETAS0Xo0" },
@@ -268,8 +305,6 @@
       { id: "m38", title: "The Diamond Four", year: 2019, era: "2018-2020", tags: ["カッコいい系", "ダンス・定番"], desc: "5thアルバム『MOMOIRO CLOVER Z』の象徴曲。4人の個性と圧倒的なエンターテインメント性が炸裂する。", highlights: ["『4人＝ダイヤモンド』の最強感", "華やかでゴージャスな演出", "成熟したパフォーマンス力"], ytId: "f-mKBpNsuCU" },
       { id: "m39", title: "STAY GOLD", year: 2019, era: "2018-2020", tags: ["カッコいい系", "エモい・感動"], desc: "ドラマ『チート』主題歌。黄金に輝く衣装とクールなロックサウンドで、いくつになっても輝き続ける強さを歌う。", highlights: ["ゴージャスなゴールドの衣装", "スタイリッシュな映像演出", "前向きで強いメッセージ性"], ytId: "avC2wqz2T4g" },
       { id: "m40", title: "PLAY!", year: 2020, era: "2018-2020", tags: ["わちゃわちゃ", "ダンス・定番"], desc: "初の視聴者参加型配信ライブテーマ曲。画面の向こうのファンと一緒に遊ぶワクワク感をそのまま映像化。", highlights: ["ゲーム風・ポップな演出が楽しい", "画面越しでも伝わる一体感", "メンバーの無邪気な笑顔"], ytId: "40zYdYskPf4" },
-
-      // 2021-最新
       { id: "m41", title: "月色Chainon", year: 2021, era: "2021-最新", tags: ["アニメ・コラボ", "カッコいい系"], desc: "劇場版『美少女戦士セーラームーンEternal』主題歌。幻想的な月明かりの下、気品と切なさを美しく表現。", highlights: ["幻想的で美しいライティング", "透明感と気品あふれる衣装", "セーラームーンの世界に溶け込む歌声"], ytId: "i9azzcQGAAg" },
       { id: "m42", title: "BUTTOBI!", year: 2021, era: "2021-最新", tags: ["わちゃわちゃ", "ダンス・定番"], desc: "コロナ禍でも笑顔でぶっ飛ばそう！という超ハイテンションな応援ソング。見ていて元気が湧き上がる。", highlights: ["とにかく明るくハッピーなエネルギー", "クセになるリズムとダンス", "メンバーの全力パフォーマンス"], ytId: "LLrzBXj4XL4" },
       { id: "m43", title: "モノクロデッサン -ZZ ver.-", year: 2021, era: "2021-最新", tags: ["エモい・感動", "ダンス・定番"], desc: "名曲の4人体制リアレンジ版。白黒から鮮やかなメンバーカラーへと染まっていく展開に胸が熱くなる。", highlights: ["4人それぞれの色が際立つ演出", "過去の記憶と今がつながるエモさ", "温かく力強い歌声"], ytId: "zeyTKRWbPFI" },
@@ -306,20 +341,11 @@
       if (savedMvs) {
         mvs = JSON.parse(savedMvs);
       } else {
-        mvs = INITIAL_MVS.map(m => ({
-          ...m,
-          rating: 1500,
-          wins: 0,
-          losses: 0,
-          comments: []
-        }));
+        mvs = INITIAL_MVS.map(m => ({ ...m, rating: 1500, wins: 0, losses: 0, comments: [] }));
         saveData();
       }
-
       const savedLogs = localStorage.getItem(STORAGE_KEY_LOGS);
-      if (savedLogs) {
-        voteLogs = JSON.parse(savedLogs);
-      }
+      if (savedLogs) voteLogs = JSON.parse(savedLogs);
 
       document.getElementById("total-count").textContent = mvs.length;
       renderLogs();
@@ -339,8 +365,8 @@
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         btn.className = t === tab
-          ? "tab-btn px-4 py-1.5 rounded-full text-sm font-bold bg-pink-500 text-white shadow"
-          : "tab-btn px-4 py-1.5 rounded-full text-sm font-bold bg-gray-100 text-gray-600 hover:bg-gray-200";
+          ? "tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-pink-500 text-white shadow"
+          : "tab-btn whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-gray-100 text-gray-600 hover:bg-gray-200";
       });
       if (tab === "ranking") renderRanking();
       if (tab === "archive") renderArchive();
@@ -355,11 +381,11 @@
       renderBattleArena();
     }
 
-    function getThumbHtml(mv, heightClass = "h-44") {
+    function getThumbHtml(mv, heightClass = "h-28 sm:h-44") {
       if (mv.ytId) {
-        return `<img src="https://img.youtube.com/vi/${mv.ytId}/hqdefault.jpg" alt="${mv.title}" class="w-full ${heightClass} object-cover rounded-xl mb-3 shadow-sm">`;
+        return `<img src="https://img.youtube.com/vi/${mv.ytId}/hqdefault.jpg" alt="${mv.title}" class="w-full ${heightClass} object-cover rounded-lg sm:rounded-xl mb-2 sm:mb-3 shadow-sm">`;
       }
-      return `<div class="w-full ${heightClass} rounded-xl mb-3 momoclo-gradient flex items-center justify-center text-white font-extrabold text-lg p-3 text-center shadow-inner">${mv.title}</div>`;
+      return `<div class="w-full ${heightClass} rounded-lg sm:rounded-xl mb-2 sm:mb-3 momoclo-gradient flex items-center justify-center text-white font-extrabold text-xs sm:text-lg p-2 sm:p-3 text-center shadow-inner">${mv.title}</div>`;
     }
 
     function renderBattleArena() {
@@ -367,19 +393,19 @@
       arena.innerHTML = currentPair.map((mv, i) => {
         const opp = currentPair[1 - i];
         return `
-          <div onclick="voteBattle('${mv.id}', '${opp.id}')" class="battle-card cursor-pointer bg-gradient-to-b from-white to-pink-50/40 border-2 border-gray-200 rounded-2xl p-4 shadow-sm transition flex flex-col justify-between">
+          <div onclick="voteBattle('${mv.id}', '${opp.id}')" class="battle-card cursor-pointer bg-gradient-to-b from-white to-pink-50/40 border-2 border-gray-200 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 shadow-sm transition flex flex-col justify-between">
             <div>
-              ${getThumbHtml(mv, "h-44")}
-              <div class="flex flex-wrap gap-1 justify-center mb-2">
-                <span class="text-xs font-bold bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full">${mv.year}年</span>
-                ${mv.tags.map(t => `<span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">#${t}</span>`).join("")}
+              ${getThumbHtml(mv, "h-28 sm:h-44")}
+              <div class="flex flex-wrap gap-1 justify-center mb-1.5 sm:mb-2">
+                <span class="text-[10px] sm:text-xs font-bold bg-yellow-100 text-yellow-800 px-1.5 sm:px-2 py-0.5 rounded-full">${mv.year}年</span>
+                ${mv.tags.slice(0, 1).map(t => `<span class="text-[10px] sm:text-xs bg-purple-100 text-purple-700 px-1.5 sm:px-2 py-0.5 rounded-full">#${t}</span>`).join("")}
               </div>
-              <h3 class="text-lg font-extrabold text-gray-800 mb-1">${mv.title}</h3>
-              <p class="text-xs text-gray-600 line-clamp-2 mb-3">${mv.desc}</p>
+              <h3 class="text-xs sm:text-lg font-extrabold text-gray-800 mb-1 leading-snug line-clamp-2">${mv.title}</h3>
+              <p class="hidden sm:block text-xs text-gray-600 line-clamp-2 mb-3">${mv.desc}</p>
             </div>
-            <div class="mt-2 flex items-center justify-between pt-2 border-t border-gray-100">
-              <span class="text-xs font-bold text-gray-500">レート: ${Math.round(mv.rating)}</span>
-              <button type="button" onclick="event.stopPropagation(); openDetailModal('${mv.id}')" class="text-xs text-pink-600 font-bold hover:underline">📖 振り返りを見る</button>
+            <div class="mt-2 flex flex-col sm:flex-row items-center justify-between gap-1 pt-2 border-t border-gray-100">
+              <span class="text-[10px] sm:text-xs font-bold text-gray-500">レート: ${Math.round(mv.rating)}</span>
+              <button type="button" onclick="event.stopPropagation(); openDetailModal('${mv.id}')" class="text-[10px] sm:text-xs text-pink-600 font-bold hover:underline">📖 振り返り</button>
             </div>
           </div>
         `;
@@ -392,16 +418,13 @@
       const K = 32;
       const expectedWin = 1 / (1 + Math.pow(10, (loser.rating - winner.rating) / 400));
       const expectedLose = 1 / (1 + Math.pow(10, (winner.rating - loser.rating) / 400));
-
       winner.rating += K * (1 - expectedWin);
       loser.rating += K * (0 - expectedLose);
       winner.wins += 1;
       loser.losses += 1;
-
       const now = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
       voteLogs.unshift(`[${now}] 🏆 <strong>${winner.title}</strong> が「${loser.title}」に勝利！`);
       if (voteLogs.length > 20) voteLogs.pop();
-
       saveData();
       renderLogs();
       nextBattle();
@@ -418,7 +441,6 @@
       const tagFilter = document.getElementById("rank-tag-filter").value;
       const filtered = mvs.filter(mv => (eraFilter === "all" || mv.era === eraFilter) && (tagFilter === "all" || mv.tags.includes(tagFilter)));
       filtered.sort((a, b) => b.rating - a.rating);
-
       document.getElementById("ranking-body").innerHTML = filtered.map((mv, i) => {
         const total = mv.wins + mv.losses;
         const winRate = total > 0 ? Math.round((mv.wins / total) * 100) : 0;
@@ -456,7 +478,6 @@
     function renderArchive() {
       const q = document.getElementById("archive-search").value.toLowerCase();
       const filtered = mvs.filter(mv => (currentArchiveEra === "all" || mv.era === currentArchiveEra) && (mv.title.toLowerCase().includes(q) || mv.desc.toLowerCase().includes(q)));
-
       document.getElementById("archive-grid").innerHTML = filtered.map(mv => `
         <div onclick="openDetailModal('${mv.id}')" class="card-hover cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col justify-between">
           <div>
@@ -479,11 +500,9 @@
     function openDetailModal(id) {
       const mv = mvs.find(m => m.id === id);
       if (!mv) return;
-
       const watchUrl = mv.ytId
         ? `https://www.youtube.com/watch?v=${mv.ytId}`
         : `https://www.youtube.com/results?search_query=ももいろクローバーZ+${encodeURIComponent(mv.title)}+MV`;
-
       document.getElementById("detail-content").innerHTML = `
         ${getThumbHtml(mv, "h-52")}
         <div class="flex flex-wrap gap-2 mb-2">
@@ -492,18 +511,15 @@
         </div>
         <h2 class="text-2xl font-extrabold text-gray-800 mb-3">${mv.title}</h2>
         <p class="text-sm text-gray-700 bg-pink-50/60 p-3 rounded-xl mb-4">${mv.desc}</p>
-
         <h3 class="text-sm font-extrabold text-gray-800 mb-2">✨ ここを見て！見どころポイント</h3>
         <ul class="list-disc list-inside text-sm text-gray-600 space-y-1 mb-4">
           ${mv.highlights.map(h => `<li>${h}</li>`).join("")}
         </ul>
-
         <div class="flex flex-wrap items-center gap-2 mb-5">
           <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow">▶ YouTubeで観る</a>
           <button type="button" onclick="copyUrl('${watchUrl}')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold px-3 py-2 rounded-full">📋 URLコピー</button>
           <button type="button" onclick="directBoost('${mv.id}')" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow">💖 推し票を入れる (+5)</button>
         </div>
-
         <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 mb-5">
           <h3 class="text-xs font-extrabold text-blue-800 mb-1">🖼️ サムネイル・YouTube URLを編集 / 登録</h3>
           <p class="text-[11px] text-gray-600 mb-2">YouTubeのURLを貼って保存すると、公式サムネイル画像が自動で表示されます。</p>
@@ -512,7 +528,6 @@
             <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow whitespace-nowrap">保存して画像反映</button>
           </form>
         </div>
-
         <div class="border-t pt-4">
           <h3 class="text-sm font-extrabold text-gray-800 mb-2">💬 みんなの思い出・推しコメント (${mv.comments.length})</h3>
           <form onsubmit="addComment(event, '${mv.id}')" class="flex gap-2 mb-3">
@@ -524,7 +539,6 @@
           </ul>
         </div>
       `;
-
       document.getElementById("detail-modal").classList.remove("hidden");
       document.getElementById("detail-modal").classList.add("flex");
     }
@@ -534,7 +548,6 @@
       const input = document.getElementById("edit-yt-url").value.trim();
       const mv = mvs.find(m => m.id === id);
       if (!mv) return;
-
       const ytId = extractYtId(input);
       if (input && !ytId) {
         alert("有効なYouTubeのURLを入力してください（例：https://www.youtube.com/watch?v=... や https://youtu.be/...）");
@@ -600,22 +613,14 @@
       const tags = document.getElementById("new-tags").value.split(",").map(s => s.trim()).filter(Boolean);
       const desc = document.getElementById("new-desc").value.trim() || "モノノフおすすめのMV！";
       const highlights = document.getElementById("new-highlights").value.split("\n").map(s => s.trim()).filter(Boolean);
-
       mvs.push({
         id: "m_custom_" + Date.now(),
-        title,
-        year,
-        era,
+        title, year, era,
         tags: tags.length ? tags : ["ダンス・定番"],
         desc,
         highlights: highlights.length ? highlights : ["メンバーの最高のパフォーマンス！"],
-        ytId,
-        rating: 1500,
-        wins: 0,
-        losses: 0,
-        comments: []
+        ytId, rating: 1500, wins: 0, losses: 0, comments: []
       });
-
       saveData();
       closeModal("add-modal");
       e.target.reset();
