@@ -1059,7 +1059,7 @@
 
         function shareOmikuji() {
             if (!lastOmikuji) return;
-            const text = `【今日の1曲＆名言おみくじ】\n運勢：${lastOmikuji.fortune}\n今日の1曲：${lastOmikuji.title}\nラッキー推し色：${lastOmikuji.color}\n${lastOmikuji.msg}\n#ももクロ #モノノフ企画まとめ`;
+            const text = `【今日の1曲＆名言おみくじ】\n運勢：${lastOmikuji.fortune}\n今日の1曲：${lastOmikuji.title}\nラッキー推し色：${lastOmikuji.color}\n${lastOmikuji.msg}\n#ももクロ #モノノフ広場`;
             navigator.clipboard.writeText(text).then(() => {
                 document.getElementById('share-btn-label').textContent = "✅ コピーしました！";
             });
@@ -1260,7 +1260,7 @@
                 else { e++; text += `EN${e}. ${item}\n`; }
             });
 
-            text += `\n#ももクロ #理想のセトリ #モノノフ企画まとめ`;
+            text += `\n#ももクロ #私の理想セトリ #モノノフ広場`;
             return text;
         }
 
@@ -1345,7 +1345,7 @@
                     ${encoreHtml || '<div style="font-size:12px;color:#9ca3af;text-align:center;padding:8px;">（アンコール未登録）</div>'}
                 </div>
                 <div style="text-align:center;font-size:11px;font-weight:800;color:#9ca3af;border-top:2px dashed #f9a8d4;padding-top:12px;">
-                    #ももクロ #理想のセトリ #モノノフ企画まとめ
+                    #ももクロ #私の理想セトリ #モノノフ広場
                 </div>
             `;
 
