@@ -1461,16 +1461,18 @@
         }
 
         function renderPortal() {
-            const now = new Date();
+                        const now = new Date();
+            const isQuizUpcoming = SITE_DATA.quiz.autoOpenAt && now < new Date(SITE_DATA.quiz.autoOpenAt);
             const isQuizClosed = SITE_DATA.quiz.autoCloseAt && now > new Date(SITE_DATA.quiz.autoCloseAt);
-            document.getElementById('quiz-number-badge').textContent = isQuizClosed ? SITE_DATA.quiz.closedBadge : SITE_DATA.quiz.badge;
-            document.getElementById('quiz-desc').textContent = isQuizClosed ? SITE_DATA.quiz.closedDesc : SITE_DATA.quiz.desc;
-            document.getElementById('quiz-deadline-label').textContent = isQuizClosed ? SITE_DATA.quiz.closedDeadlineLabel : SITE_DATA.quiz.deadlineLabel;
-            document.getElementById('quiz-deadline').textContent = isQuizClosed ? SITE_DATA.quiz.closedDeadline : SITE_DATA.quiz.deadline;
-            document.getElementById('quiz-btn-text').textContent = isQuizClosed ? SITE_DATA.quiz.closedBtnText : SITE_DATA.quiz.btnText;
+
+            document.getElementById('quiz-number-badge').textContent = isQuizUpcoming ? SITE_DATA.quiz.upcomingBadge : (isQuizClosed ? SITE_DATA.quiz.closedBadge : SITE_DATA.quiz.badge);
+            document.getElementById('quiz-desc').textContent = isQuizUpcoming ? SITE_DATA.quiz.upcomingDesc : (isQuizClosed ? SITE_DATA.quiz.closedDesc : SITE_DATA.quiz.desc);
+            document.getElementById('quiz-deadline-label').textContent = isQuizUpcoming ? SITE_DATA.quiz.upcomingDeadlineLabel : (isQuizClosed ? SITE_DATA.quiz.closedDeadlineLabel : SITE_DATA.quiz.deadlineLabel);
+            document.getElementById('quiz-deadline').textContent = isQuizUpcoming ? SITE_DATA.quiz.upcomingDeadline : (isQuizClosed ? SITE_DATA.quiz.closedDeadline : SITE_DATA.quiz.deadline);
+            document.getElementById('quiz-btn-text').textContent = isQuizUpcoming ? SITE_DATA.quiz.upcomingBtnText : (isQuizClosed ? SITE_DATA.quiz.closedBtnText : SITE_DATA.quiz.btnText);
 
             const quizLinkEl = document.getElementById('quiz-link');
-            if (!isQuizClosed && SITE_DATA.quiz.url) {
+            if (!isQuizUpcoming && !isQuizClosed && SITE_DATA.quiz.url) {
                 quizLinkEl.href = SITE_DATA.quiz.url;
                 quizLinkEl.target = "_blank";
                 quizLinkEl.rel = "noopener noreferrer";
