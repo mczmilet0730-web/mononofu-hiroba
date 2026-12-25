@@ -1382,6 +1382,36 @@
         // ==========================================
         // 既存サイトデータ＆過去の全問正解者履歴
         // ==========================================
+        const GAS_WINNERS_API_URL = "https://script.google.com/macros/s/AKfycbyNor3TWkLZUerYNKc_uKxtR7DG0AEBuJ-famKtFmczTIJjDetixidJmXZ9NrWizXWC/exec";
+
+        async function loadAutoWinnersFromGAS() {
+            if (!GAS_WINNERS_API_URL) return;
+            try {
+                const res = await fetch(GAS_WINNERS_API_URL);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && Array.isArray(data.quiz) && data.quiz.length > 0) {
+                    const merged = [];
+                    const seen = new Set();
+                    for (const item of data.quiz) {
+                        if (!seen.has(item.round)) {
+                            merged.push(item);
+                            seen.add(item.round);
+                        }
+                    }
+                    for (const item of SITE_DATA.quiz.history) {
+                        if (!seen.has(item.round)) {
+                            merged.push(item);
+                            seen.add(item.round);
+                        }
+                    }
+                    SITE_DATA.quiz.history = merged;
+                    switchInlineHistoryTab('quiz');
+                }
+            } catch (e) {
+                console.log("GAS自動取得スキップ:", e);
+            }
+        }
         const SITE_DATA = {
             site: {
                 badge: "ももいろクローバーZ",
@@ -1614,6 +1644,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             renderPortal();
+            loadAutoWinnersFromGAS();
             renderOmikujiHistory();
             initSetlist();
             setInterval(renderPortal, 10000);
