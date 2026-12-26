@@ -1420,14 +1420,13 @@
                 footer: "モノノフによるモノノフのための企画まとめサイト"
             },
             quiz: {
-   　　　　　　  cycleBadge: "毎週問題切り替わり！",
-                badge: "No.7開催中！",
+                cycleBadge: "毎週問題切り替わり！",
                 title: "歌詞クイズ！",
-                desc: "No.7開催中！",
-                deadlineLabel: "回答期限", // ← これを追加！
-                deadline: "土曜日の23:59",
-                btnText: "No.7 を受験する！",
-                url: "https://docs.google.com/forms/d/e/1FAIpQLSfWQpGUrbHf8EUBBy2dsBOQjkJxDDf0PLoDVpw8ck1opMDtFw/viewform?usp=header",
+                // ▼ 毎週自動切り替え用の設定
+                oddUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfWQpGUrbHf8EUBBy2dsBOQjkJxDDf0PLoDVpw8ck1opMDtFw/viewform?usp=header", // 奇数回（No.7, 9, 11...）のフォームURL
+                evenUrl: "https://docs.google.com/forms/d/e/1FAIpQLSe8B1yYno6TZxrTT97ILNUrCcumT0K68_KRTxUCIbTKNgs-mw/viewform?usp=header",
+                baseRound: 7, // 基準の回数
+                baseStartAt: "2026-12-21T15:00:00+09:00", // No.7が始まった日時（月曜 15:00）
                 history: [
                 // 既存の履歴はそのまま残す
                     { round: "No.6", date: "第6回 結果発表", participants: 106, theme: "", winners: ["にゃちゃん", "ともやん", "きーゆ", "M", "元輝", "リッキー", "とりかわささきアミーゴ", "kenclo", "すい", "りさ", "にゃん", "さら", "こばかい", "あきてる", "みみみ", "もえぴ", "こち", "ユウカ", "A", "ちょきのふ", "やす", "まな", "む", "ノッフ", "ボンボンサンバれにちゃん", "はるばるぱる", "ぴ"] }, { round: "No.5", date: "第5回 結果発表", participants: 65, theme: "", winners: ["きーゆ", "すい", "にゅ", "みやこん", "あーりん大好きひよこまめ", "ake", "もりた", "たんたそ", "ともやん", "きーりん", "そのぴん", "ぬま", "元輝", "かっか", "モツ", "ぽめぽめ", "ぽちむら", "れいれい", "だー", "ちょきのふ", "ユウカ", "まなとも", "まあぷる", "kenclo", "517生まれノフ"] },
@@ -1482,22 +1481,43 @@
 
         function renderPortal() {
                         const now = new Date();
-            const isQuizUpcoming = SITE_DATA.quiz.autoOpenAt && now < new Date(SITE_DATA.quiz.autoOpenAt);
-            const isQuizClosed = SITE_DATA.quiz.autoCloseAt && now > new Date(SITE_DATA.quiz.autoCloseAt);
 
-            document.getElementById('quiz-number-badge').textContent = isQuizUpcoming ? SITE_DATA.quiz.upcomingBadge : (isQuizClosed ? SITE_DATA.quiz.closedBadge : SITE_DATA.quiz.badge);
-            document.getElementById('quiz-desc').textContent = isQuizUpcoming ? SITE_DATA.quiz.upcomingDesc : (isQuizClosed ? SITE_DATA.quiz.closedDesc : SITE_DATA.quiz.desc);
-            document.getElementById('quiz-deadline-label').textContent = isQuizUpcoming ? SITE_DATA.quiz.upcomingDeadlineLabel : (isQuizClosed ? SITE_DATA.quiz.closedDeadlineLabel : SITE_DATA.quiz.deadlineLabel);
-            document.getElementById('quiz-deadline').textContent = isQuizUpcoming ? SITE_DATA.quiz.upcomingDeadline : (isQuizClosed ? SITE_DATA.quiz.closedDeadline : SITE_DATA.quiz.deadline);
-            document.getElementById('quiz-btn-text').textContent = isQuizUpcoming ? SITE_DATA.quiz.upcomingBtnText : (isQuizClosed ? SITE_DATA.quiz.closedBtnText : SITE_DATA.quiz.btnText);
+            // ▼ 歌詞クイズの自動スケジュール計算（毎週月曜15:00開始〜土曜23:59締切）
+            const quizBaseStart = new Date(SITE_DATA.quiz.baseStartAt).getTime();
+            const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+            const OPEN_DURATION_MS = (5 * 24 + 8) * 60 * 60 * 1000 + 59 * 60 * 1000; // 月曜15:00〜土曜23:59（5日と8時間59分）
+
+            const quizDiff = now.getTime() - quizBaseStart;
+            const weeksSinceStart = Math.max(0, Math.floor(quizDiff / ONE_WEEK_MS));
+            const currentQuizRound = SITE_DATA.quiz.baseRound + weeksSinceStart;
+            const msIntoWeek = quizDiff - weeksSinceStart * ONE_WEEK_MS;
+
+            const isQuizOpen = quizDiff >= 0 && msIntoWeek <= OPEN_DURATION_MS;
+            const isQuizOdd = (currentQuizRound % 2 === 1);
+            const activeQuizUrl = isQuizOdd ? SITE_DATA.quiz.oddUrl : SITE_DATA.quiz.evenUrl;
 
             const quizLinkEl = document.getElementById('quiz-link');
-            if (!isQuizUpcoming && !isQuizClosed && SITE_DATA.quiz.url) {
-                quizLinkEl.href = SITE_DATA.quiz.url;
+            if (isQuizOpen) {
+                // 開催中（月曜15:00 〜 土曜23:59）
+                document.getElementById('quiz-number-badge').textContent = `ただいま No.${currentQuizRound} 開催中！`;
+                document.getElementById('quiz-desc').textContent = `あの名曲のワンフレーズ、正確に覚えてるかな？No.${currentQuizRound}にチャレンジしよう！`;
+                document.getElementById('quiz-deadline-label').textContent = "回答期限";
+                document.getElementById('quiz-deadline').textContent = "土曜日の23:59まで！";
+                document.getElementById('quiz-btn-text').textContent = `No.${currentQuizRound} に挑戦する！`;
+
+                quizLinkEl.href = activeQuizUrl;
                 quizLinkEl.target = "_blank";
                 quizLinkEl.rel = "noopener noreferrer";
                 quizLinkEl.className = "w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-momoRed to-momoPink text-white font-extrabold text-lg shadow-lg flex items-center justify-center gap-3 transition active:scale-95";
             } else {
+                // 締切後〜次回開始前（土曜23:59 〜 月曜15:00）
+                const nextRound = currentQuizRound + 1;
+                document.getElementById('quiz-number-badge').textContent = `No.${currentQuizRound} は終了しました！`;
+                document.getElementById('quiz-desc').textContent = `今週の回答は締め切りました！次回 No.${nextRound} は月曜日 15:00 スタートです♪`;
+                document.getElementById('quiz-deadline-label').textContent = "次回開催スケジュール";
+                document.getElementById('quiz-deadline').textContent = "月曜日の15:00 スタート！";
+                document.getElementById('quiz-btn-text').textContent = `No.${nextRound} は月曜15:00から！`;
+
                 quizLinkEl.href = "javascript:void(0)";
                 quizLinkEl.removeAttribute("target");
                 quizLinkEl.className = "w-full py-4 px-5 rounded-2xl bg-gray-500 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 cursor-default";
